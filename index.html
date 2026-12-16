@@ -1,0 +1,1878 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="texan">
+<head>
+<meta charset="utf-8">
+<title>Texan TxT Sanitizer</title>
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230e131d'/%3E%3Cline x1='16' y1='16' x2='49' y2='33' stroke='%23f6c815' stroke-width='11' stroke-linecap='round'/%3E%3Cline x1='30' y1='32' x2='17' y2='50' stroke='%23f6c815' stroke-width='11' stroke-linecap='round'/%3E%3Ccircle cx='46' cy='46' r='6.5' fill='%23f6c815'/%3E%3C/svg%3E">
+<meta name="description" content="Texan TxT Sanitizer by Mahafuj: free browser-based text sanitizer, multi-tab editor, and Fiverr word sanitizer with custom presets and history.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>
+:root,
+:root[data-theme="texan"]{
+  --bg:#fffef8;
+  --surface:#ffffff;
+  --surface-2:#fef9e2;
+  --text:#11151d;
+  --muted:#5e6472;
+  --line:#ece0aa;
+  --accent:#f6c815;
+  --accent-hover:#e4b606;
+  --accent-text:#11151d;
+  --amber-bg:rgba(246,200,21,.30);
+  --amber-text:#6b4b00;
+  --amber-border:rgba(202,154,4,.70);
+  --restored-bg:rgba(16,185,129,.14);
+  --restored-text:#065f46;
+  --danger:#dc2626;
+  --ok:#059669;
+  --shadow:0 8px 24px rgba(17,21,29,.08);
+  color-scheme:light;
+}
+:root[data-theme="texan-dark"]{
+  --bg:#0b0f17;
+  --surface:#121824;
+  --surface-2:#192233;
+  --text:#ffffff;
+  --muted:#9aa5b8;
+  --line:#2b364d;
+  --accent:#f6c815;
+  --accent-hover:#ffd538;
+  --accent-text:#0e131d;
+  --amber-bg:rgba(246,200,21,.22);
+  --amber-text:#fde047;
+  --amber-border:rgba(246,200,21,.55);
+  --restored-bg:rgba(52,211,153,.16);
+  --restored-text:#6ee7b7;
+  --danger:#f87171;
+  --ok:#34d399;
+  --shadow:0 10px 28px rgba(0,0,0,.45);
+  color-scheme:dark;
+}
+:root[data-theme="light"]{
+  --bg:#f4f3ef;--surface:#ffffff;--surface-2:#f8f7f4;--text:#1c1c1a;--muted:#686762;--line:#dedcd4;
+  --accent:#d97706;--accent-hover:#b45309;--accent-text:#ffffff;
+  --amber-bg:rgba(245,158,11,.22);--amber-text:#92400e;--amber-border:rgba(217,119,6,.45);
+  --restored-bg:rgba(16,185,129,.14);--restored-text:#065f46;--danger:#dc2626;--ok:#059669;
+  --shadow:0 8px 24px rgba(0,0,0,.08);color-scheme:light;
+}
+@media (prefers-color-scheme:dark){
+  :root[data-theme="auto"]{
+    --bg:#0b0f17;--surface:#121824;--surface-2:#192233;--text:#ffffff;--muted:#9aa5b8;--line:#2b364d;
+    --accent:#f6c815;--accent-hover:#ffd538;--accent-text:#0e131d;
+    --amber-bg:rgba(246,200,21,.22);--amber-text:#fde047;--amber-border:rgba(246,200,21,.55);
+    --restored-bg:rgba(52,211,153,.16);--restored-text:#6ee7b7;--danger:#f87171;--ok:#34d399;
+    --shadow:0 10px 28px rgba(0,0,0,.45);color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#141517;--surface:#1d1f23;--surface-2:#25282e;--text:#f1f1ef;--muted:#9ca3af;--line:#31353d;
+  --accent:#f59e0b;--accent-hover:#d97706;--accent-text:#18181b;
+  --amber-bg:rgba(245,158,11,.2);--amber-text:#fcd34d;--amber-border:rgba(245,158,11,.45);
+  --restored-bg:rgba(52,211,153,.16);--restored-text:#6ee7b7;--danger:#f87171;--ok:#34d399;
+  --shadow:0 10px 28px rgba(0,0,0,.4);color-scheme:dark;
+}
+:root[data-theme="cupcake"]{
+  --bg:#faf7f5;--surface:#ffffff;--surface-2:#efeae6;--text:#291334;--muted:#74637c;--line:#e2d8d1;
+  --accent:#65c3c8;--accent-hover:#4baeb4;--accent-text:#102a2c;
+  --amber-bg:rgba(238,175,58,.26);--amber-text:#784b00;--amber-border:rgba(238,175,58,.5);
+}
+:root[data-theme="emerald"]{
+  --bg:#f2fbf6;--surface:#ffffff;--surface-2:#e6f6ec;--text:#1b3328;--muted:#527564;--line:#cbe6d6;
+  --accent:#10b981;--accent-hover:#059669;--accent-text:#ffffff;
+  --amber-bg:rgba(245,158,11,.22);--amber-text:#92400e;--amber-border:rgba(217,119,6,.45);
+}
+:root[data-theme="dracula"]{
+  --bg:#21222c;--surface:#282a36;--surface-2:#343746;--text:#f8f8f2;--muted:#a4b1cd;--line:#44475a;
+  --accent:#ffb86c;--accent-hover:#ffa347;--accent-text:#21222c;
+  --amber-bg:rgba(255,184,108,.22);--amber-text:#ffb86c;--amber-border:rgba(255,184,108,.5);
+  --restored-bg:rgba(80,250,123,.15);--restored-text:#50fa7b;--danger:#ff5555;--ok:#50fa7b;
+  --shadow:0 10px 28px rgba(0,0,0,.45);color-scheme:dark;
+}
+:root[data-theme="synthwave"]{
+  --bg:#1a103d;--surface:#241654;--surface-2:#301e6b;--text:#f9f7fd;--muted:#b9aee0;--line:#47318f;
+  --accent:#f472b6;--accent-hover:#ec4899;--accent-text:#1a103d;
+  --amber-bg:rgba(250,204,21,.22);--amber-text:#fde047;--amber-border:rgba(250,204,21,.5);
+  --restored-bg:rgba(56,189,248,.18);--restored-text:#7dd3fc;--danger:#fb7185;--ok:#34d399;
+  --shadow:0 10px 30px rgba(0,0,0,.5);color-scheme:dark;
+}
+:root[data-theme="forest"]{
+  --bg:#131712;--surface:#1b211a;--surface-2:#242c22;--text:#e6ece4;--muted:#9aa996;--line:#323d2f;
+  --accent:#1eb854;--accent-hover:#179c46;--accent-text:#0b190f;
+  --amber-bg:rgba(234,179,8,.22);--amber-text:#fde047;--amber-border:rgba(234,179,8,.45);
+  --danger:#f87171;--ok:#4ade80;--shadow:0 10px 28px rgba(0,0,0,.45);color-scheme:dark;
+}
+:root[data-theme="coffee"]{
+  --bg:#20161f;--surface:#2a1d28;--surface-2:#362734;--text:#e8dcd3;--muted:#b49ea9;--line:#493546;
+  --accent:#db924b;--accent-hover:#c87e37;--accent-text:#1f141d;
+  --amber-bg:rgba(219,146,75,.22);--amber-text:#f3be87;--amber-border:rgba(219,146,75,.5);
+  --danger:#f87171;--ok:#6ee7b7;--shadow:0 10px 28px rgba(0,0,0,.45);color-scheme:dark;
+}
+:root[data-theme="sunset"]{
+  --bg:#121c22;--surface:#19262e;--surface-2:#22333d;--text:#edf3f6;--muted:#9fb2bd;--line:#304652;
+  --accent:#ff865b;--accent-hover:#f56e3f;--accent-text:#141e24;
+  --amber-bg:rgba(255,134,91,.22);--amber-text:#ffb599;--amber-border:rgba(255,134,91,.5);
+  --danger:#fb7185;--ok:#4ade80;--shadow:0 10px 28px rgba(0,0,0,.45);color-scheme:dark;
+}
+
+*{box-sizing:border-box}
+body{
+  margin:0;
+  background:var(--bg);
+  color:var(--text);
+  font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+  line-height:1.5;
+  padding-top:env(safe-area-inset-top,0px);
+  padding-bottom:env(safe-area-inset-bottom,0px);
+}
+button,input,select,textarea{font:inherit;color:inherit}
+.app{
+  width:100%;
+  max-width:100%;
+  margin:0 auto;
+  padding:14px 22px 32px;
+}
+@media(max-width:600px){
+  .app{padding:12px 12px 28px}
+}
+
+.navbar{
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  gap:12px;
+  flex-wrap:wrap;
+  padding:12px 16px;
+  background:var(--surface);
+  border:1px solid var(--line);
+  border-bottom:3px solid var(--accent);
+  border-radius:14px;
+  box-shadow:var(--shadow);
+}
+.brand{
+  display:flex;
+  align-items:center;
+  gap:12px;
+  flex-wrap:wrap;
+}
+.texan-logo-badge{
+  display:inline-flex;
+  align-items:center;
+  background:#0e131d;
+  border:1.5px solid #f6c815;
+  border-radius:10px;
+  padding:5px 12px 5px 8px;
+  box-shadow:0 2px 10px rgba(0,0,0,.15);
+}
+.texan-logo-badge svg{
+  display:block;
+  height:32px;
+  width:auto;
+}
+.brand-text h1{
+  margin:0;
+  font-size:1.12rem;
+  line-height:1.25;
+}
+.brand-text > span{
+  display:block;
+  font-size:.76rem;
+  color:var(--muted);
+  margin-top:2px;
+}
+.nav-actions{
+  display:flex;align-items:center;gap:8px;flex-wrap:wrap;
+}
+
+.btn{
+  border:1px solid var(--line);
+  background:var(--surface);
+  color:var(--text);
+  padding:7px 12px;
+  border-radius:8px;
+  font-size:.85rem;
+  font-weight:600;
+  cursor:pointer;
+  display:inline-flex;align-items:center;gap:6px;
+  transition:background .12s,border-color .12s,transform .05s;
+}
+.btn:hover{background:var(--surface-2);border-color:var(--muted)}
+.btn:active{transform:translateY(1px)}
+.btn:disabled{opacity:.45;cursor:not-allowed;transform:none}
+.btn-primary{
+  background:var(--accent);border-color:var(--accent);color:var(--accent-text);
+  font-weight:700;
+}
+.btn-primary:hover{background:var(--accent-hover);border-color:var(--accent-hover)}
+.btn-sm{padding:4px 9px;font-size:.77rem;border-radius:6px}
+.btn-danger{color:var(--danger)}
+.btn-ok{color:var(--ok) !important;border-color:var(--ok) !important}
+select.select{
+  border:1px solid var(--line);
+  background:var(--surface);
+  padding:7px 10px;
+  border-radius:8px;
+  font-size:.84rem;
+  font-weight:600;
+  cursor:pointer;
+}
+
+.preset-bar{
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  gap:10px;
+  flex-wrap:wrap;
+  margin-top:14px;
+}
+.preset-tabs{
+  display:flex;
+  align-items:center;
+  gap:6px;
+  flex-wrap:wrap;
+}
+.preset-pill{
+  border:1px solid var(--line);
+  background:var(--surface);
+  padding:6px 12px;
+  border-radius:999px;
+  font-size:.83rem;
+  font-weight:600;
+  cursor:pointer;
+  color:var(--muted);
+}
+.preset-pill:hover{color:var(--text);background:var(--surface-2)}
+.preset-pill.active{
+  background:var(--accent);
+  border-color:var(--accent);
+  color:var(--accent-text);
+  font-weight:700;
+}
+.dropdown{position:relative}
+.dropdown-menu{
+  position:absolute;
+  top:calc(100% + 6px);
+  left:0;
+  min-width:210px;
+  background:var(--surface);
+  border:1px solid var(--line);
+  border-radius:10px;
+  box-shadow:var(--shadow);
+  padding:6px;
+  z-index:40;
+  display:none;
+}
+.dropdown-menu.open{display:block}
+.dropdown-item{
+  width:100%;
+  text-align:left;
+  border:0;
+  background:transparent;
+  padding:7px 10px;
+  border-radius:7px;
+  font-size:.84rem;
+  cursor:pointer;
+  display:flex;justify-content:space-between;align-items:center;
+}
+.dropdown-item:hover{background:var(--surface-2)}
+.dropdown-item.active{color:var(--amber-text);font-weight:700}
+
+.mode-controls{
+  display:flex;align-items:center;gap:12px;flex-wrap:wrap;
+}
+.switch-wrap{
+  display:inline-flex;align-items:center;gap:6px;
+  font-size:.83rem;font-weight:600;color:var(--muted);cursor:pointer;user-select:none;
+}
+.switch-wrap input{accent-color:var(--accent);width:15px;height:15px;cursor:pointer}
+
+.doc-tabs-bar{
+  display:flex;
+  align-items:center;
+  gap:6px;
+  margin-top:14px;
+  overflow-x:auto;
+  padding-bottom:2px;
+}
+.doc-tab{
+  display:inline-flex;
+  align-items:center;
+  gap:7px;
+  padding:6px 11px;
+  border:1px solid var(--line);
+  border-bottom:2px solid transparent;
+  background:var(--surface-2);
+  border-radius:9px 9px 0 0;
+  font-size:.82rem;
+  font-weight:600;
+  color:var(--muted);
+  cursor:pointer;
+  white-space:nowrap;
+}
+.doc-tab.active{
+  background:var(--surface);
+  color:var(--text);
+  border-bottom:3px solid var(--accent);
+}
+.doc-tab .close-tab{
+  border:0;background:transparent;padding:0 3px;border-radius:4px;
+  color:var(--muted);cursor:pointer;font-size:.9rem;line-height:1;
+}
+.doc-tab .close-tab:hover{background:var(--line);color:var(--text)}
+
+.find-bar{
+  display:none;
+  gap:8px;
+  align-items:center;
+  flex-wrap:wrap;
+  padding:10px 12px;
+  background:var(--surface);
+  border:1px solid var(--line);
+  border-radius:10px;
+  margin-top:10px;
+}
+.find-bar.open{display:flex}
+.find-bar input[type="text"]{
+  flex:1 1 160px;
+  min-width:120px;
+  padding:6px 10px;
+  border:1px solid var(--line);
+  border-radius:7px;
+  background:var(--surface-2);
+  font-size:.85rem;
+}
+.find-bar input:focus{outline:2px solid var(--accent);outline-offset:1px}
+.case-btn.active{background:var(--accent);color:var(--accent-text);border-color:var(--accent)}
+
+.editor-grid{
+  display:grid;
+  grid-template-columns:1fr 1fr;
+  gap:16px;
+  margin-top:10px;
+  align-items:stretch;
+}
+@media(max-width:780px){
+  .editor-grid{grid-template-columns:1fr}
+}
+.pane{
+  background:var(--surface);
+  border:1px solid var(--line);
+  border-radius:12px;
+  display:flex;
+  flex-direction:column;
+  overflow:hidden;
+  box-shadow:0 2px 10px rgba(0,0,0,.03);
+}
+.pane-header{
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  gap:8px;
+  flex-wrap:wrap;
+  padding:9px 12px;
+  background:var(--surface-2);
+  border-bottom:1px solid var(--line);
+}
+.pane-title{
+  display:flex;align-items:center;gap:8px;
+  font-size:.8rem;font-weight:700;text-transform:uppercase;letter-spacing:.04em;color:var(--muted);
+}
+.pane-tools{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+textarea.editor-input{
+  width:100%;
+  flex:1 0 auto;
+  min-height:380px;
+  border:0;
+  padding:14px;
+  background:var(--surface);
+  resize:none;
+  overflow-y:hidden;
+  line-height:1.6;
+  font-size:.95rem;
+  outline:none;
+}
+.editor-output{
+  flex:1 1 auto;
+  min-height:380px;
+  padding:14px;
+  background:var(--surface);
+  line-height:1.6;
+  font-size:.95rem;
+  white-space:pre-wrap;
+  overflow-wrap:anywhere;
+}
+.editor-output.empty{color:var(--muted)}
+.pane-footer{
+  margin-top:auto;
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  gap:8px;
+  flex-wrap:wrap;
+  padding:8px 12px;
+  border-top:1px solid var(--line);
+  background:var(--surface-2);
+  font-size:.78rem;
+  color:var(--muted);
+}
+
+mark.sanitized{
+  background:var(--amber-bg);
+  color:var(--amber-text);
+  border-bottom:2px solid var(--amber-border);
+  border-radius:4px;
+  padding:0 3px;
+  cursor:pointer;
+  font-weight:600;
+  transition:filter .1s;
+}
+mark.sanitized:hover{filter:brightness(.95)}
+span.restored-seg{
+  background:var(--restored-bg);
+  color:var(--restored-text);
+  border-bottom:1px dashed var(--ok);
+  border-radius:4px;
+  padding:0 2px;
+  cursor:pointer;
+}
+.floating-restore{
+  position:fixed;
+  z-index:60;
+  display:none;
+  align-items:center;
+  gap:6px;
+  background:var(--surface);
+  border:1px solid var(--line);
+  border-radius:8px;
+  padding:5px 8px;
+  box-shadow:var(--shadow);
+  font-size:.78rem;
+}
+.floating-restore.show{display:flex}
+
+.matches-strip{
+  margin-top:12px;
+  background:var(--surface);
+  border:1px solid var(--line);
+  border-radius:10px;
+  padding:9px 12px;
+  display:flex;
+  align-items:center;
+  gap:8px;
+  flex-wrap:wrap;
+  font-size:.82rem;
+}
+.match-chip{
+  display:inline-flex;align-items:center;gap:5px;
+  background:var(--amber-bg);
+  color:var(--amber-text);
+  border:1px solid var(--amber-border);
+  border-radius:999px;
+  padding:2px 9px;
+  font-size:.77rem;
+  font-weight:600;
+}
+
+.modal-backdrop{
+  position:fixed;inset:0;z-index:80;
+  background:rgba(0,0,0,.5);
+  display:none;
+  align-items:center;
+  justify-content:center;
+  padding:16px;
+}
+.modal-backdrop.open{display:flex}
+.modal{
+  width:100%;
+  max-width:780px;
+  max-height:88vh;
+  background:var(--surface);
+  border:1px solid var(--line);
+  border-radius:14px;
+  box-shadow:var(--shadow);
+  display:flex;
+  flex-direction:column;
+  overflow:hidden;
+}
+.modal-head{
+  display:flex;justify-content:space-between;align-items:center;
+  padding:14px 18px;
+  border-bottom:1px solid var(--line);
+  background:var(--surface-2);
+}
+.modal-head h2{margin:0;font-size:1.05rem}
+.modal-body{
+  padding:16px 18px;
+  overflow-y:auto;
+  display:flex;
+  flex-direction:column;
+  gap:16px;
+}
+.card-box{
+  border:1px solid var(--line);
+  border-radius:10px;
+  padding:12px;
+  background:var(--surface-2);
+}
+.row-flex{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.input-field{
+  padding:7px 10px;
+  border:1px solid var(--line);
+  border-radius:7px;
+  background:var(--surface);
+  font-size:.86rem;
+}
+.table-wrap{
+  max-height:260px;
+  overflow-y:auto;
+  border:1px solid var(--line);
+  border-radius:8px;
+  background:var(--surface);
+}
+table{width:100%;border-collapse:collapse;font-size:.85rem}
+th,td{padding:7px 10px;border-bottom:1px solid var(--line);text-align:left}
+th{background:var(--surface-2);color:var(--muted);font-size:.74rem;text-transform:uppercase;position:sticky;top:0}
+tr:last-child td{border-bottom:0}
+.history-item{
+  border:1px solid var(--line);
+  border-radius:10px;
+  padding:10px 12px;
+  background:var(--surface-2);
+  display:flex;
+  flex-direction:column;
+  gap:6px;
+}
+.history-meta{
+  display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;
+  font-size:.77rem;color:var(--muted);
+}
+.history-preview{
+  font-size:.85rem;
+  background:var(--surface);
+  border:1px solid var(--line);
+  border-radius:7px;
+  padding:8px;
+  max-height:90px;
+  overflow:hidden;
+  white-space:pre-wrap;
+}
+
+footer{
+  margin-top:26px;
+  text-align:center;
+  font-size:.85rem;
+  color:var(--muted);
+}
+footer .creator{
+  color:var(--text);
+  font-weight:700;
+}
+</style>
+</head>
+<body>
+<div class="app">
+  <header class="navbar">
+    <div class="brand">
+      <div class="texan-logo-badge" aria-label="Texan Logo">
+        <svg viewBox="0 0 202 58" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Texan">
+          <line x1="14" y1="13" x2="45" y2="29" stroke="#f6c815" stroke-width="10" stroke-linecap="round"/>
+          <line x1="27" y1="28" x2="15" y2="46" stroke="#f6c815" stroke-width="10" stroke-linecap="round"/>
+          <circle cx="42" cy="41.5" r="5.8" fill="#f6c815"/>
+          <path d="M60 15 H88 V20 H76.5 V45 H71.5 V20 H60 Z" fill="#ffffff"/>
+          <path fill-rule="evenodd" d="M111.5 35.5 H95 V40.2 H110 V45 H96 C92.2 45 90 42.8 90 39 V29 C90 25.2 92.2 23 96 23 H106 C109.8 23 112 25.2 112 29 V35.5 Z M95 31.4 H107 V27.8 H95 Z" fill="#ffffff"/>
+          <polygon points="116.5,23 122.5,23 138.5,45 132.5,45" fill="#f6c815"/>
+          <polygon points="132.5,23 138.5,23 122.5,45 116.5,45" fill="#ffffff"/>
+          <path fill-rule="evenodd" d="M144.5 23 H159 C162.8 23 165 25.2 165 29 V45 H148.5 C145 45 143 43 143 39.5 V37 C143 33.8 145 32 148.5 32 H160 V27.8 H144.5 Z M148 36.5 V40.4 H160 V36.5 Z" fill="#ffffff"/>
+          <path d="M171 23 H187 C190.8 23 193 25.2 193 29 V45 H188 V27.8 H176 V45 H171 Z" fill="#ffffff"/>
+        </svg>
+      </div>
+      <div class="brand-text">
+        <h1>Texan TxT Sanitizer</h1>
+        <span>Clean text editor, Fiverr word sanitizer &amp; preset engine</span>
+      </div>
+    </div>
+    <div class="nav-actions">
+      <button type="button" class="btn" id="findToggleBtn">Find &amp; Replace</button>
+      <button type="button" class="btn" id="historyBtn">History (<span id="historyCount">0</span>)</button>
+      <button type="button" class="btn" id="settingsBtn">Presets &amp; Rules</button>
+      <select class="select" id="themeSelect" aria-label="Theme">
+        <option value="texan">Theme: Texan (Yellow &amp; White)</option>
+        <option value="texan-dark">Texan Dark (Yellow &amp; Navy)</option>
+        <option value="auto">Auto (System)</option>
+        <option value="light">Light</option>
+        <option value="dark">Dark</option>
+        <option value="cupcake">Cupcake</option>
+        <option value="emerald">Emerald</option>
+        <option value="dracula">Dracula</option>
+        <option value="forest">Forest</option>
+        <option value="coffee">Coffee</option>
+        <option value="sunset">Sunset</option>
+        <option value="synthwave">Synthwave</option>
+      </select>
+    </div>
+  </header>
+
+  <div class="preset-bar">
+    <div class="preset-tabs" id="presetTabs"></div>
+    <div class="mode-controls">
+      <label class="switch-wrap" title="Remove all # and * symbols">
+        <input type="checkbox" id="quickRemoveHashStar" checked>
+        Remove # &amp; *
+      </label>
+      <label class="switch-wrap" title="Remove extra spaces and extra blank lines">
+        <input type="checkbox" id="quickCleanSpaces" checked>
+        Clean spaces
+      </label>
+      <label class="switch-wrap" title="Sanitize automatically as you type">
+        <input type="checkbox" id="autoModeToggle" checked>
+        Auto-Sanitize
+      </label>
+      <button type="button" class="btn btn-primary" id="sanitizeBtn" title="Shortcut: Ctrl + Enter">Sanitize</button>
+    </div>
+  </div>
+
+  <div class="doc-tabs-bar" id="docTabsBar"></div>
+
+  <div class="find-bar" id="findBar">
+    <input type="text" id="findInput" placeholder="Find in input...">
+    <input type="text" id="replaceInput" placeholder="Replace with...">
+    <button type="button" class="btn btn-sm case-btn" id="findCaseBtn" title="Case-sensitive">Aa</button>
+    <button type="button" class="btn btn-sm btn-primary" id="replaceAllBtn">Replace All</button>
+    <span id="findStats" style="font-size:.8rem;color:var(--muted)"></span>
+  </div>
+
+  <div class="editor-grid">
+    <section class="pane">
+      <div class="pane-header">
+        <div class="pane-title">
+          <span>Input</span>
+          <span id="inputStats" style="font-weight:500;text-transform:none">0 words · 0 chars</span>
+        </div>
+        <div class="pane-tools">
+          <button type="button" class="btn btn-sm" id="pasteBtn">Paste</button>
+          <button type="button" class="btn btn-sm" id="undoBtn" disabled>Undo</button>
+          <button type="button" class="btn btn-sm" id="sampleBtn">Sample</button>
+          <button type="button" class="btn btn-sm" id="clearBtn">Clear</button>
+        </div>
+      </div>
+      <textarea class="editor-input" id="inp" placeholder="Type or paste your message here... (#, *, and extra spaces will be cleaned automatically)"></textarea>
+      <div class="pane-footer">
+        <span id="shortcutHint">Live mode active — edits update output instantly</span>
+        <span id="activePresetLabel"></span>
+      </div>
+    </section>
+
+    <section class="pane">
+      <div class="pane-header">
+        <div class="pane-title">
+          <span>Sanitized Output</span>
+          <span id="changeStats" style="color:var(--amber-text);text-transform:none"></span>
+        </div>
+        <div class="pane-tools">
+          <button type="button" class="btn btn-sm" id="reinputBtn" disabled title="Send output back into input for another pass">Reinput ↵</button>
+          <button type="button" class="btn btn-sm btn-primary" id="copyBtn" disabled>Copy Text</button>
+        </div>
+      </div>
+      <div class="editor-output empty" id="out">Sanitized output will appear here...</div>
+      <div class="pane-footer">
+        <span id="outputStats">0 words · 0 chars</span>
+        <span>Hover or click yellow words to restore</span>
+      </div>
+    </section>
+  </div>
+
+  <div class="matches-strip" id="matchesStrip">
+    <span style="color:var(--muted);font-weight:600">Matched terms:</span>
+    <span style="color:var(--muted)">None yet</span>
+  </div>
+
+  <footer>
+    <strong>Texan TxT Sanitizer</strong> · <span class="creator">Made by Mahafuj</span>
+  </footer>
+</div>
+
+<div class="floating-restore" id="floatingRestore">
+  <span id="floatLabel" style="color:var(--muted)"></span>
+  <button type="button" class="btn btn-sm btn-primary" id="floatActionBtn">Restore</button>
+</div>
+
+<div class="modal-backdrop" id="settingsModal">
+  <div class="modal" role="dialog" aria-modal="true" aria-labelledby="settingsTitle">
+    <div class="modal-head">
+      <h2 id="settingsTitle">Presets &amp; Rules Manager</h2>
+      <button type="button" class="btn btn-sm" data-close="settingsModal">Close</button>
+    </div>
+    <div class="modal-body">
+      <div class="card-box">
+        <div class="row-flex" style="justify-content:space-between;margin-bottom:10px">
+          <strong>Manage Presets</strong>
+          <div class="row-flex">
+            <button type="button" class="btn btn-sm" id="newPresetBtn">+ New Preset</button>
+            <button type="button" class="btn btn-sm" id="exportBtn">Export JSON</button>
+            <button type="button" class="btn btn-sm" id="importBtn">Import JSON</button>
+            <input type="file" id="importFile" accept=".json,application/json" hidden>
+          </div>
+        </div>
+        <div class="row-flex">
+          <select class="select" id="editPresetSelect" style="flex:1"></select>
+          <button type="button" class="btn btn-sm" id="movePresetUp" title="Move preset left/up">↑</button>
+          <button type="button" class="btn btn-sm" id="movePresetDown" title="Move preset right/down">↓</button>
+          <button type="button" class="btn btn-sm btn-danger" id="deletePresetBtn">Delete Preset</button>
+        </div>
+      </div>
+
+      <div class="card-box" id="presetEditorBox">
+        <div class="row-flex" style="margin-bottom:10px">
+          <input type="text" class="input-field" id="editPresetName" placeholder="Preset name" style="flex:1">
+          <label class="switch-wrap"><input type="checkbox" id="optCaseInsensitive"> Case-insensitive words</label>
+        </div>
+        <div class="row-flex" style="margin-bottom:12px">
+          <label class="switch-wrap"><input type="checkbox" id="optRemoveHashStar"> Remove # &amp; *</label>
+          <label class="switch-wrap"><input type="checkbox" id="optStripMarkdown"> Strip Markdown</label>
+          <label class="switch-wrap"><input type="checkbox" id="optStripHtml"> Strip HTML / Code blocks</label>
+          <label class="switch-wrap"><input type="checkbox" id="optCleanSpaces"> Clean extra spaces</label>
+        </div>
+
+        <form class="row-flex" id="addRuleForm" style="margin-bottom:10px">
+          <input type="text" class="input-field" id="ruleFrom" placeholder="Word to match (e.g. telegram)" style="flex:1" required>
+          <input type="text" class="input-field" id="ruleTo" placeholder="Replacement (e.g. te-legram)" style="flex:1" required>
+          <button type="submit" class="btn btn-sm btn-primary">Add / Update Rule</button>
+        </form>
+
+        <div class="table-wrap">
+          <table id="rulesTable"></table>
+        </div>
+      </div>
+
+      <div class="row-flex" style="justify-content:space-between">
+        <span style="font-size:.8rem;color:var(--muted)">Need a fresh start?</span>
+        <div class="row-flex">
+          <button type="button" class="btn btn-sm btn-danger" id="resetPresetsBtn">Reset Default Presets</button>
+          <button type="button" class="btn btn-sm btn-danger" id="wipeAllBtn">Wipe All Storage</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="modal-backdrop" id="historyModal">
+  <div class="modal" role="dialog" aria-modal="true" aria-labelledby="historyTitle">
+    <div class="modal-head">
+      <h2 id="historyTitle">Sanitization History (Last 50)</h2>
+      <button type="button" class="btn btn-sm" data-close="historyModal">Close</button>
+    </div>
+    <div class="modal-body">
+      <div class="row-flex" style="justify-content:space-between">
+        <input type="search" class="input-field" id="historySearch" placeholder="Search history..." style="flex:1">
+        <select class="select" id="historySort">
+          <option value="newest">Newest first</option>
+          <option value="oldest">Oldest first</option>
+        </select>
+        <button type="button" class="btn btn-sm btn-danger" id="clearHistoryBtn">Clear History</button>
+      </div>
+      <div id="historyList" style="display:flex;flex-direction:column;gap:10px"></div>
+    </div>
+  </div>
+</div>
+
+<script>
+(() => {
+  const DEFAULT_FIVERR_RULES = [
+    { from: "pay", to: "p-ay" },
+    { from: "payment", to: "p-ayment" },
+    { from: "paypal", to: "p-aypal" },
+    { from: "payoneer", to: "p-ayoneer" },
+    { from: "wise", to: "w-ise" },
+    { from: "bank", to: "b-ank" },
+    { from: "money", to: "m-oney" },
+    { from: "email", to: "em-ail" },
+    { from: "gmail", to: "gm-ail" },
+    { from: "mail", to: "m-ail" },
+    { from: "review", to: "re-view" },
+    { from: "feedback", to: "fe-edback" },
+    { from: "Feedback", to: "Fe-edback" },
+    { from: "facebook", to: "fa-cebook" },
+    { from: "whatsapp", to: "wha-tsapp" },
+    { from: "instagram", to: "ins-tagram" },
+    { from: "telegram", to: "te-legram" },
+    { from: "skype", to: "sk-ype" },
+    { from: "discord", to: "dis-cord" },
+    { from: "zoom", to: "z-oom" },
+    { from: "phone", to: "ph-one" },
+    { from: "contact", to: "con-tact" },
+    { from: "number", to: "n-umber" },
+    { from: "out", to: "o-ut" },
+    { from: "outside", to: "o-utside" },
+    { from: "kill", to: "ki-ll" },
+    { from: "fiverr", to: "fi-verr" },
+    { from: "upwork", to: "up-work" },
+    { from: "rating", to: "ra-ting" },
+    { from: "Rating", to: "Ra-ting" },
+    { from: "ratings", to: "ra-tings" },
+    { from: "Ratings", to: "Ra-tings" }
+  ];
+
+  const DEFAULT_PRESETS = [
+    {
+      id: "fiverr",
+      name: "Fiverr Sanitizer",
+      caseInsensitive: true,
+      removeHashStar: true,
+      stripMarkdown: false,
+      stripHtml: false,
+      cleanSpaces: true,
+      rules: DEFAULT_FIVERR_RULES.map(r => ({ ...r }))
+    },
+    {
+      id: "markdown",
+      name: "Clean Markdown",
+      caseInsensitive: true,
+      removeHashStar: true,
+      stripMarkdown: true,
+      stripHtml: false,
+      cleanSpaces: true,
+      rules: []
+    },
+    {
+      id: "spaces",
+      name: "Clean Spaces",
+      caseInsensitive: true,
+      removeHashStar: true,
+      stripMarkdown: false,
+      stripHtml: false,
+      cleanSpaces: true,
+      rules: []
+    },
+    {
+      id: "stripcode",
+      name: "Strip Code & HTML",
+      caseInsensitive: true,
+      removeHashStar: true,
+      stripMarkdown: true,
+      stripHtml: true,
+      cleanSpaces: true,
+      rules: []
+    },
+    {
+      id: "restore",
+      name: "Restore Words",
+      caseInsensitive: true,
+      removeHashStar: false,
+      stripMarkdown: false,
+      stripHtml: false,
+      cleanSpaces: true,
+      rules: DEFAULT_FIVERR_RULES.map(r => ({ from: r.to, to: r.from }))
+    }
+  ];
+
+  const KEYS = {
+    presets: "ts_presets_v2",
+    tabs: "ts_tabs_v1",
+    state: "ts_state_v2",
+    history: "ts_history_v1"
+  };
+
+  const getStore = (k, fallback) => {
+    try {
+      const raw = localStorage.getItem(k);
+      return raw ? JSON.parse(raw) : fallback;
+    } catch { return fallback; }
+  };
+  const setStore = (k, v) => {
+    try { localStorage.setItem(k, JSON.stringify(v)); } catch {}
+  };
+
+  let presets = getStore(KEYS.presets, null);
+  if (!Array.isArray(presets) || !presets.length) {
+    presets = structuredClone(DEFAULT_PRESETS);
+  }
+
+  let tabs = getStore(KEYS.tabs, null);
+  if (!Array.isArray(tabs) || !tabs.length) {
+    tabs = [{ id: "tab_" + Date.now(), name: "Document 1", input: "", undo: [] }];
+  }
+
+  let appState = getStore(KEYS.state, null) || {};
+  appState = {
+    activePresetId: presets.some(p => p.id === appState.activePresetId) ? appState.activePresetId : presets[0].id,
+    activeTabId: tabs.some(t => t.id === appState.activeTabId) ? appState.activeTabId : tabs[0].id,
+    autoMode: typeof appState.autoMode === "boolean" ? appState.autoMode : true,
+    theme: appState.theme || "texan"
+  };
+
+  let historyList = getStore(KEYS.history, []);
+  if (!Array.isArray(historyList)) historyList = [];
+
+  let segments = [];
+  let preCleanedChanged = false;
+  let pendingManual = false;
+  let hoveredSegIdx = null;
+  let hidePopoverTimer = null;
+  let ruleToEdited = false;
+
+  const inp = document.getElementById("inp");
+  const out = document.getElementById("out");
+  const presetTabsEl = document.getElementById("presetTabs");
+  const docTabsBar = document.getElementById("docTabsBar");
+  const quickRemoveHashStar = document.getElementById("quickRemoveHashStar");
+  const quickCleanSpaces = document.getElementById("quickCleanSpaces");
+  const autoModeToggle = document.getElementById("autoModeToggle");
+  const sanitizeBtn = document.getElementById("sanitizeBtn");
+  const themeSelect = document.getElementById("themeSelect");
+  const inputStats = document.getElementById("inputStats");
+  const outputStats = document.getElementById("outputStats");
+  const changeStats = document.getElementById("changeStats");
+  const shortcutHint = document.getElementById("shortcutHint");
+  const activePresetLabel = document.getElementById("activePresetLabel");
+  const copyBtn = document.getElementById("copyBtn");
+  const reinputBtn = document.getElementById("reinputBtn");
+  const pasteBtn = document.getElementById("pasteBtn");
+  const undoBtn = document.getElementById("undoBtn");
+  const sampleBtn = document.getElementById("sampleBtn");
+  const clearBtn = document.getElementById("clearBtn");
+  const matchesStrip = document.getElementById("matchesStrip");
+  const floatingRestore = document.getElementById("floatingRestore");
+  const floatLabel = document.getElementById("floatLabel");
+  const floatActionBtn = document.getElementById("floatActionBtn");
+
+  const findToggleBtn = document.getElementById("findToggleBtn");
+  const findBar = document.getElementById("findBar");
+  const findInput = document.getElementById("findInput");
+  const replaceInput = document.getElementById("replaceInput");
+  const findCaseBtn = document.getElementById("findCaseBtn");
+  const replaceAllBtn = document.getElementById("replaceAllBtn");
+  const findStats = document.getElementById("findStats");
+  let findCaseSensitive = false;
+
+  const settingsBtn = document.getElementById("settingsBtn");
+  const settingsModal = document.getElementById("settingsModal");
+  const editPresetSelect = document.getElementById("editPresetSelect");
+  const editPresetName = document.getElementById("editPresetName");
+  const optCaseInsensitive = document.getElementById("optCaseInsensitive");
+  const optRemoveHashStar = document.getElementById("optRemoveHashStar");
+  const optStripMarkdown = document.getElementById("optStripMarkdown");
+  const optStripHtml = document.getElementById("optStripHtml");
+  const optCleanSpaces = document.getElementById("optCleanSpaces");
+  const addRuleForm = document.getElementById("addRuleForm");
+  const ruleFrom = document.getElementById("ruleFrom");
+  const ruleTo = document.getElementById("ruleTo");
+  const rulesTable = document.getElementById("rulesTable");
+  const newPresetBtn = document.getElementById("newPresetBtn");
+  const deletePresetBtn = document.getElementById("deletePresetBtn");
+  const movePresetUp = document.getElementById("movePresetUp");
+  const movePresetDown = document.getElementById("movePresetDown");
+  const exportBtn = document.getElementById("exportBtn");
+  const importBtn = document.getElementById("importBtn");
+  const importFile = document.getElementById("importFile");
+  const resetPresetsBtn = document.getElementById("resetPresetsBtn");
+  const wipeAllBtn = document.getElementById("wipeAllBtn");
+
+  const historyBtn = document.getElementById("historyBtn");
+  const historyCount = document.getElementById("historyCount");
+  const historyModal = document.getElementById("historyModal");
+  const historySearch = document.getElementById("historySearch");
+  const historySort = document.getElementById("historySort");
+  const clearHistoryBtn = document.getElementById("clearHistoryBtn");
+  const historyListEl = document.getElementById("historyList");
+
+  const escHtml = s => String(s).replace(/[&<>"']/g, c => ({
+    "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+  }[c]));
+  const escRegex = s => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+
+  const activePreset = () => presets.find(p => p.id === appState.activePresetId) || presets[0];
+  const activeTab = () => tabs.find(t => t.id === appState.activeTabId) || tabs[0];
+
+  function autoGrowInput() {
+    const sx = window.scrollX;
+    const sy = window.scrollY;
+    inp.style.height = "auto";
+    inp.style.height = Math.max(380, inp.scrollHeight) + "px";
+    window.scrollTo(sx, sy);
+  }
+
+  function saveAll() {
+    setStore(KEYS.presets, presets);
+    setStore(KEYS.tabs, tabs);
+    setStore(KEYS.state, appState);
+    setStore(KEYS.history, historyList);
+  }
+
+  function applyTheme(t) {
+    appState.theme = t;
+    document.documentElement.setAttribute("data-theme", t);
+    themeSelect.value = t;
+    saveAll();
+  }
+
+  function syncQuickToggles() {
+    const p = activePreset();
+    quickRemoveHashStar.checked = !!p.removeHashStar;
+    quickCleanSpaces.checked = !!p.cleanSpaces;
+  }
+
+  function wordCount(s) {
+    return s.trim() ? s.trim().split(/\s+/).length : 0;
+  }
+
+  function pushUndo(tab, value) {
+    if (!tab.undo) tab.undo = [];
+    if (tab.undo[tab.undo.length - 1] !== value) {
+      tab.undo.push(value);
+      if (tab.undo.length > 30) tab.undo.shift();
+    }
+    undoBtn.disabled = tab.undo.length === 0;
+  }
+
+  function cleanTextPrepass(text, preset) {
+    let s = text;
+    if (preset.stripHtml) {
+      s = s.replace(/```[\s\S]*?```/g, m => m.replace(/```[^\n]*\n?/, "").replace(/```$/, ""));
+      s = s.replace(/<[^>]+>/g, "");
+      s = s.replace(/&nbsp;/gi, " ").replace(/&amp;/gi, "&").replace(/&lt;/gi, "<").replace(/&gt;/gi, ">");
+    }
+    if (preset.stripMarkdown) {
+      s = s.replace(/```[\s\S]*?```/g, m => m.replace(/```[^\n]*\n?/, "").replace(/```$/, ""));
+      s = s.replace(/`([^`]+)`/g, "$1");
+      s = s.replace(/!\[([^\]]*)\]\([^)]+\)/g, "$1");
+      s = s.replace(/\[([^\]]+)\]\([^)]+\)/g, "$1");
+      s = s.replace(/^#{1,6}\s+/gm, "");
+      s = s.replace(/^\s{0,3}>\s?/gm, "");
+      s = s.replace(/^(\s*)[-*+]\s+/gm, "$1");
+      s = s.replace(/^\s*([-*_]){3,}\s*$/gm, "");
+      s = s.replace(/(\*\*|__)(.*?)\1/g, "$2");
+      s = s.replace(/(\*|_)(.*?)\1/g, "$2");
+      s = s.replace(/~~(.*?)~~/g, "$1");
+    }
+    if (preset.removeHashStar) {
+      s = s.replace(/[#*]+/g, "");
+    }
+    if (preset.cleanSpaces) {
+      s = s.replace(/\r\n?/g, "\n");
+      s = s.replace(/[ \t]+/g, " ");
+      s = s.replace(/^[ \t]+|[ \t]+$/gm, "");
+      s = s.replace(/\n{3,}/g, "\n\n").trim();
+    }
+    return s;
+  }
+
+  function applyCase(matched, replacement, ci) {
+    if (!ci) return replacement;
+    const cm = matched.replace(/-/g, "");
+    const cr = replacement.replace(/-/g, "");
+    if (cm.length === cr.length && cm.toLowerCase() === cr.toLowerCase()) {
+      let outStr = "", mi = 0;
+      for (let i = 0; i < replacement.length; i++) {
+        const ch = replacement[i];
+        if (ch === "-") outStr += "-";
+        else {
+          const src = cm[mi++] || ch;
+          const up = src === src.toUpperCase() && src !== src.toLowerCase();
+          outStr += up ? ch.toUpperCase() : ch.toLowerCase();
+        }
+      }
+      return outStr;
+    }
+    if (matched === matched.toUpperCase() && matched !== matched.toLowerCase()) return replacement.toUpperCase();
+    if (matched[0] && matched[0] === matched[0].toUpperCase() && matched[0] !== matched[0].toLowerCase()) {
+      return replacement[0].toUpperCase() + replacement.slice(1);
+    }
+    return replacement;
+  }
+
+  function computeSegments(rawText, preset) {
+    const preText = cleanTextPrepass(rawText, preset);
+    preCleanedChanged = preText !== rawText;
+    const rules = preset.rules || [];
+    if (!rules.length) {
+      return [{ original: preText, current: preText, changed: false, restored: false }];
+    }
+
+    const ci = !!preset.caseInsensitive;
+    const lookup = Object.create(null);
+    const keys = [];
+    for (const r of rules) {
+      if (!r.from || !r.to) continue;
+      const k = ci ? r.from.toLowerCase() : r.from;
+      if (!(k in lookup)) {
+        lookup[k] = r.to;
+        keys.push(r.from);
+      }
+    }
+    if (!keys.length) return [{ original: preText, current: preText, changed: false, restored: false }];
+
+    keys.sort((a, b) => b.length - a.length);
+    const pattern = keys.map(k => (/^\w/.test(k) ? "\\b" : "") + escRegex(k) + (/\w$/.test(k) ? "\\b" : "")).join("|");
+    const re = new RegExp("(" + pattern + ")", ci ? "gi" : "g");
+
+    const segs = [];
+    let last = 0, m;
+    while ((m = re.exec(preText)) !== null) {
+      if (!m[0].length) { re.lastIndex++; continue; }
+      if (m.index > last) {
+        const plainChunk = preText.slice(last, m.index);
+        segs.push({ original: plainChunk, current: plainChunk, changed: false, restored: false });
+      }
+      const key = ci ? m[0].toLowerCase() : m[0];
+      const replacement = applyCase(m[0], lookup[key], ci);
+      segs.push({
+        original: m[0],
+        current: replacement,
+        changed: replacement !== m[0],
+        restored: false
+      });
+      last = m.index + m[0].length;
+    }
+    if (last < preText.length) {
+      const tail = preText.slice(last);
+      segs.push({ original: tail, current: tail, changed: false, restored: false });
+    }
+    return segs;
+  }
+
+  function getPlainOutput() {
+    return segments.map(s => s.restored ? s.original : s.current).join("");
+  }
+
+  function renderOutput() {
+    const raw = inp.value;
+    const wIn = wordCount(raw);
+    inputStats.textContent = `${wIn} ${wIn === 1 ? "word" : "words"} · ${raw.length} chars`;
+    activePresetLabel.textContent = "Preset: " + activePreset().name;
+
+    if (!raw) {
+      segments = [];
+      preCleanedChanged = false;
+      out.textContent = "Sanitized output will appear here...";
+      out.classList.add("empty");
+      outputStats.textContent = "0 words · 0 chars";
+      changeStats.textContent = "";
+      copyBtn.disabled = true;
+      reinputBtn.disabled = true;
+      renderMatchesStrip([]);
+      return;
+    }
+
+    if (pendingManual && !appState.autoMode) {
+      out.textContent = "Manual mode: click 'Sanitize' or press Ctrl + Enter to process.";
+      out.classList.add("empty");
+      changeStats.textContent = "Pending";
+      copyBtn.disabled = true;
+      reinputBtn.disabled = true;
+      renderMatchesStrip([]);
+      return;
+    }
+
+    out.classList.remove("empty");
+    let html = "";
+    let changedCount = 0;
+    const matchedSummary = new Map();
+
+    segments.forEach((seg, idx) => {
+      if (!seg.changed) {
+        html += escHtml(seg.current);
+      } else if (seg.restored) {
+        html += `<span class="restored-seg" data-seg="${idx}" title="Click to re-sanitize">${escHtml(seg.original)}</span>`;
+      } else {
+        changedCount++;
+        const k = seg.original + " → " + seg.current;
+        matchedSummary.set(k, (matchedSummary.get(k) || 0) + 1);
+        html += `<mark class="sanitized" data-seg="${idx}">${escHtml(seg.current)}</mark>`;
+      }
+    });
+
+    out.innerHTML = html;
+    const plain = getPlainOutput();
+    const wOut = wordCount(plain);
+    outputStats.textContent = `${wOut} ${wOut === 1 ? "word" : "words"} · ${plain.length} chars`;
+
+    const statusParts = [];
+    if (preCleanedChanged) statusParts.push("Cleaned");
+    if (changedCount) statusParts.push(`${changedCount} ${changedCount === 1 ? "word" : "words"}`);
+    changeStats.textContent = statusParts.length ? statusParts.join(" · ") : "No changes";
+
+    copyBtn.disabled = false;
+    reinputBtn.disabled = false;
+    renderMatchesStrip([...matchedSummary.entries()]);
+  }
+
+  function renderMatchesStrip(entries) {
+    if (!entries.length) {
+      matchesStrip.innerHTML = `<span style="color:var(--muted);font-weight:600">Matched terms:</span><span style="color:var(--muted)">${preCleanedChanged ? "Symbols / extra spaces cleaned" : "None"}</span>`;
+      return;
+    }
+    matchesStrip.innerHTML = `<span style="color:var(--muted);font-weight:600">Matched terms:</span>` +
+      entries.map(([label, cnt]) => `<span class="match-chip">${escHtml(label)}${cnt > 1 ? ` ×${cnt}` : ""}</span>`).join("");
+  }
+
+  function runSanitize({ recordHistory = false } = {}) {
+    pendingManual = false;
+    const raw = inp.value;
+    const preset = activePreset();
+    segments = computeSegments(raw, preset);
+    renderOutput();
+    autoGrowInput();
+    if (recordHistory && raw.trim()) {
+      addHistory(raw, getPlainOutput(), preset.name);
+    }
+  }
+
+  function addHistory(input, output, presetName) {
+    if (!output.trim()) return;
+    if (historyList.length && historyList[0].output === output && historyList[0].preset === presetName) return;
+    historyList.unshift({
+      id: Date.now() + "_" + Math.random().toString(36).slice(2, 6),
+      time: new Date().toISOString(),
+      preset: presetName,
+      input,
+      output
+    });
+    if (historyList.length > 50) historyList.length = 50;
+    historyCount.textContent = historyList.length;
+    saveAll();
+  }
+
+  function renderHistory() {
+    historyCount.textContent = historyList.length;
+    const q = historySearch.value.trim().toLowerCase();
+    let items = historyList.filter(h =>
+      !q || h.input.toLowerCase().includes(q) || h.output.toLowerCase().includes(q) || h.preset.toLowerCase().includes(q)
+    );
+    if (historySort.value === "oldest") items = [...items].reverse();
+
+    if (!items.length) {
+      historyListEl.innerHTML = `<div style="text-align:center;color:var(--muted);padding:20px">No history entries yet.</div>`;
+      return;
+    }
+
+    historyListEl.innerHTML = items.map(h => `
+      <div class="history-item">
+        <div class="history-meta">
+          <span><strong>${escHtml(h.preset)}</strong> · ${new Date(h.time).toLocaleString()}</span>
+          <div class="row-flex">
+            <button type="button" class="btn btn-sm" data-hcopy="${h.id}">Copy Output</button>
+            <button type="button" class="btn btn-sm btn-primary" data-hload="${h.id}">Load</button>
+            <button type="button" class="btn btn-sm btn-danger" data-hdel="${h.id}">Delete</button>
+          </div>
+        </div>
+        <div class="history-preview">${escHtml(h.output)}</div>
+      </div>
+    `).join("");
+  }
+
+  function renderPresetTabs() {
+    const MAX_VISIBLE = 4;
+    const visible = presets.slice(0, MAX_VISIBLE);
+    const overflow = presets.slice(MAX_VISIBLE);
+    const activeInOverflow = overflow.some(p => p.id === appState.activePresetId);
+
+    let html = visible.map(p =>
+      `<button type="button" class="preset-pill ${p.id === appState.activePresetId ? "active" : ""}" data-pid="${p.id}">${escHtml(p.name)}</button>`
+    ).join("");
+
+    if (overflow.length) {
+      html += `
+        <div class="dropdown">
+          <button type="button" class="preset-pill ${activeInOverflow ? "active" : ""}" id="morePresetsBtn">More (${overflow.length}) ▾</button>
+          <div class="dropdown-menu" id="morePresetsMenu">
+            ${overflow.map(p => `
+              <button type="button" class="dropdown-item ${p.id === appState.activePresetId ? "active" : ""}" data-pid="${p.id}">
+                <span>${escHtml(p.name)}</span>
+                <span>${p.id === appState.activePresetId ? "✓" : ""}</span>
+              </button>
+            `).join("")}
+          </div>
+        </div>
+      `;
+    }
+    html += `<button type="button" class="preset-pill" id="quickEditPresetBtn">+ Custom</button>`;
+    presetTabsEl.innerHTML = html;
+  }
+
+  presetTabsEl.addEventListener("click", e => {
+    const moreBtn = e.target.closest("#morePresetsBtn");
+    if (moreBtn) {
+      document.getElementById("morePresetsMenu").classList.toggle("open");
+      return;
+    }
+    if (e.target.closest("#quickEditPresetBtn")) {
+      openSettings();
+      return;
+    }
+    const pBtn = e.target.closest("[data-pid]");
+    if (pBtn) {
+      appState.activePresetId = pBtn.dataset.pid;
+      saveAll();
+      renderPresetTabs();
+      syncQuickToggles();
+      if (appState.autoMode) runSanitize();
+      else { pendingManual = true; renderOutput(); }
+    }
+  });
+
+  document.addEventListener("click", e => {
+    const menu = document.getElementById("morePresetsMenu");
+    if (menu && !e.target.closest(".dropdown")) menu.classList.remove("open");
+  });
+
+  quickRemoveHashStar.addEventListener("change", () => {
+    activePreset().removeHashStar = quickRemoveHashStar.checked;
+    saveAll();
+    if (appState.autoMode) runSanitize();
+    else { pendingManual = true; renderOutput(); }
+  });
+
+  quickCleanSpaces.addEventListener("change", () => {
+    activePreset().cleanSpaces = quickCleanSpaces.checked;
+    saveAll();
+    if (appState.autoMode) runSanitize();
+    else { pendingManual = true; renderOutput(); }
+  });
+
+  function renderDocTabs() {
+    docTabsBar.innerHTML = tabs.map(t => `
+      <div class="doc-tab ${t.id === appState.activeTabId ? "active" : ""}" data-tid="${t.id}" title="Double-click to rename">
+        <span>${escHtml(t.name)}</span>
+        ${tabs.length > 1 ? `<button type="button" class="close-tab" data-tclose="${t.id}" aria-label="Close tab">×</button>` : ""}
+      </div>
+    `).join("") + `<button type="button" class="btn btn-sm" id="addTabBtn">+ New Tab</button>`;
+  }
+
+  docTabsBar.addEventListener("click", e => {
+    if (e.target.closest("#addTabBtn")) {
+      const id = "tab_" + Date.now();
+      tabs.push({ id, name: "Document " + (tabs.length + 1), input: "", undo: [] });
+      appState.activeTabId = id;
+      loadActiveTab();
+      saveAll();
+      return;
+    }
+    const closeBtn = e.target.closest("[data-tclose]");
+    if (closeBtn) {
+      const cid = closeBtn.dataset.tclose;
+      if (tabs.length <= 1) return;
+      const idx = tabs.findIndex(t => t.id === cid);
+      tabs.splice(idx, 1);
+      if (appState.activeTabId === cid) {
+        appState.activeTabId = tabs[Math.max(0, idx - 1)].id;
+      }
+      loadActiveTab();
+      saveAll();
+      return;
+    }
+    const tabEl = e.target.closest("[data-tid]");
+    if (tabEl) {
+      appState.activeTabId = tabEl.dataset.tid;
+      loadActiveTab();
+      saveAll();
+    }
+  });
+
+  docTabsBar.addEventListener("dblclick", e => {
+    const tabEl = e.target.closest("[data-tid]");
+    if (!tabEl) return;
+    const t = tabs.find(x => x.id === tabEl.dataset.tid);
+    if (!t) return;
+    const next = prompt("Rename document tab:", t.name);
+    if (next && next.trim()) {
+      t.name = next.trim().slice(0, 32);
+      renderDocTabs();
+      saveAll();
+    }
+  });
+
+  function loadActiveTab() {
+    const t = activeTab();
+    inp.value = t.input || "";
+    undoBtn.disabled = !(t.undo && t.undo.length);
+    renderDocTabs();
+    updateFindMatches();
+    autoGrowInput();
+    if (appState.autoMode) runSanitize();
+    else { pendingManual = !!inp.value; renderOutput(); }
+  }
+
+  let inputDebounceUndo = null;
+  inp.addEventListener("input", () => {
+    const t = activeTab();
+    const prev = t.input;
+    t.input = inp.value;
+    clearTimeout(inputDebounceUndo);
+    inputDebounceUndo = setTimeout(() => pushUndo(t, prev), 500);
+    saveAll();
+    updateFindMatches();
+    autoGrowInput();
+    if (appState.autoMode) runSanitize();
+    else { pendingManual = true; renderOutput(); }
+  });
+
+  window.addEventListener("resize", autoGrowInput);
+
+  autoModeToggle.addEventListener("change", () => {
+    appState.autoMode = autoModeToggle.checked;
+    shortcutHint.textContent = appState.autoMode
+      ? "Live mode active — edits update output instantly"
+      : "Manual mode — press Ctrl + Enter or click Sanitize";
+    saveAll();
+    if (appState.autoMode) runSanitize();
+  });
+
+  sanitizeBtn.addEventListener("click", () => runSanitize({ recordHistory: true }));
+
+  document.addEventListener("keydown", e => {
+    if ((e.ctrlKey || e.metaKey) && e.key === "Enter") {
+      e.preventDefault();
+      runSanitize({ recordHistory: true });
+    }
+  });
+
+  undoBtn.onclick = () => {
+    const t = activeTab();
+    if (!t.undo || !t.undo.length) return;
+    const prev = t.undo.pop();
+    t.input = prev;
+    inp.value = prev;
+    undoBtn.disabled = t.undo.length === 0;
+    saveAll();
+    autoGrowInput();
+    if (appState.autoMode) runSanitize();
+    else { pendingManual = true; renderOutput(); }
+  };
+
+  clearBtn.onclick = () => {
+    const t = activeTab();
+    if (inp.value) pushUndo(t, inp.value);
+    t.input = "";
+    inp.value = "";
+    saveAll();
+    runSanitize();
+    inp.focus();
+  };
+
+  sampleBtn.onclick = () => {
+    const t = activeTab();
+    if (inp.value) pushUndo(t, inp.value);
+    t.input = "### Hello **Client**!   Please   send your   **PayPal**   email   or *WhatsApp*   number.\n\n\n* Leave a Facebook review   and feedback!   #order";
+    inp.value = t.input;
+    saveAll();
+    runSanitize();
+  };
+
+  pasteBtn.onclick = async () => {
+    const prevLabel = pasteBtn.textContent;
+    try {
+      const clip = await navigator.clipboard.readText();
+      const t = activeTab();
+      if (inp.value) pushUndo(t, inp.value);
+      t.input = clip;
+      inp.value = clip;
+      saveAll();
+      autoGrowInput();
+      if (appState.autoMode) runSanitize();
+      else { pendingManual = true; renderOutput(); }
+      pasteBtn.textContent = "Pasted";
+    } catch {
+      inp.focus();
+      pasteBtn.textContent = "Use Ctrl+V";
+    }
+    setTimeout(() => pasteBtn.textContent = prevLabel, 1300);
+  };
+
+  reinputBtn.onclick = () => {
+    const plain = getPlainOutput();
+    if (!plain) return;
+    const t = activeTab();
+    pushUndo(t, inp.value);
+    t.input = plain;
+    inp.value = plain;
+    saveAll();
+    runSanitize();
+  };
+
+  async function copyText(str, btn) {
+    let ok = false;
+    try {
+      await navigator.clipboard.writeText(str);
+      ok = true;
+    } catch {
+      const ta = document.createElement("textarea");
+      ta.value = str;
+      ta.style.cssText = "position:fixed;opacity:0";
+      document.body.appendChild(ta);
+      ta.select();
+      try { ok = document.execCommand("copy"); } catch {}
+      document.body.removeChild(ta);
+    }
+    if (ok && btn) {
+      const orig = btn.textContent;
+      btn.textContent = "Copied!";
+      btn.classList.add("btn-ok");
+      setTimeout(() => {
+        btn.textContent = orig;
+        btn.classList.remove("btn-ok");
+      }, 1400);
+    }
+  }
+
+  copyBtn.onclick = () => {
+    const plain = getPlainOutput();
+    if (!plain) return;
+    copyText(plain, copyBtn);
+    if (inp.value.trim()) addHistory(inp.value, plain, activePreset().name);
+  };
+
+  function showRestorePopover(el) {
+    clearTimeout(hidePopoverTimer);
+    const idx = Number(el.dataset.seg);
+    const seg = segments[idx];
+    if (!seg || !seg.changed) return;
+    hoveredSegIdx = idx;
+
+    floatLabel.textContent = seg.restored ? `Re-apply: ${seg.current}` : `Original: ${seg.original}`;
+    floatActionBtn.textContent = seg.restored ? "Re-sanitize" : "Restore";
+
+    const rect = el.getBoundingClientRect();
+    floatingRestore.classList.add("show");
+    const popRect = floatingRestore.getBoundingClientRect();
+    let top = rect.top - popRect.height - 6;
+    if (top < 8) top = rect.bottom + 6;
+    let left = Math.min(Math.max(8, rect.left), window.innerWidth - popRect.width - 8);
+    floatingRestore.style.top = top + "px";
+    floatingRestore.style.left = left + "px";
+  }
+
+  function scheduleHidePopover() {
+    clearTimeout(hidePopoverTimer);
+    hidePopoverTimer = setTimeout(() => floatingRestore.classList.remove("show"), 180);
+  }
+
+  out.addEventListener("mouseover", e => {
+    const el = e.target.closest("[data-seg]");
+    if (el) showRestorePopover(el);
+  });
+  out.addEventListener("mouseout", e => {
+    if (e.target.closest("[data-seg]")) scheduleHidePopover();
+  });
+  out.addEventListener("click", e => {
+    const el = e.target.closest("[data-seg]");
+    if (!el) return;
+    const idx = Number(el.dataset.seg);
+    if (segments[idx]) {
+      segments[idx].restored = !segments[idx].restored;
+      floatingRestore.classList.remove("show");
+      renderOutput();
+    }
+  });
+  floatingRestore.addEventListener("mouseenter", () => clearTimeout(hidePopoverTimer));
+  floatingRestore.addEventListener("mouseleave", scheduleHidePopover);
+  floatActionBtn.onclick = () => {
+    if (hoveredSegIdx !== null && segments[hoveredSegIdx]) {
+      segments[hoveredSegIdx].restored = !segments[hoveredSegIdx].restored;
+      floatingRestore.classList.remove("show");
+      renderOutput();
+    }
+  };
+
+  findToggleBtn.onclick = () => {
+    findBar.classList.toggle("open");
+    if (findBar.classList.contains("open")) findInput.focus();
+  };
+  findCaseBtn.onclick = () => {
+    findCaseSensitive = !findCaseSensitive;
+    findCaseBtn.classList.toggle("active", findCaseSensitive);
+    updateFindMatches();
+  };
+  function updateFindMatches() {
+    const q = findInput.value;
+    if (!q) { findStats.textContent = ""; return; }
+    const re = new RegExp(escRegex(q), findCaseSensitive ? "g" : "gi");
+    const m = inp.value.match(re);
+    findStats.textContent = m ? `${m.length} ${m.length === 1 ? "match" : "matches"}` : "0 matches";
+  }
+  findInput.addEventListener("input", updateFindMatches);
+  replaceAllBtn.onclick = () => {
+    const q = findInput.value;
+    if (!q) return;
+    const t = activeTab();
+    pushUndo(t, inp.value);
+    const re = new RegExp(escRegex(q), findCaseSensitive ? "g" : "gi");
+    const next = inp.value.replace(re, replaceInput.value);
+    t.input = next;
+    inp.value = next;
+    saveAll();
+    updateFindMatches();
+    autoGrowInput();
+    if (appState.autoMode) runSanitize();
+    else { pendingManual = true; renderOutput(); }
+  };
+
+  function openSettings() {
+    renderPresetEditor(appState.activePresetId);
+    settingsModal.classList.add("open");
+  }
+  settingsBtn.onclick = openSettings;
+
+  historyBtn.onclick = () => {
+    renderHistory();
+    historyModal.classList.add("open");
+  };
+
+  document.querySelectorAll("[data-close]").forEach(b => {
+    b.onclick = () => document.getElementById(b.dataset.close).classList.remove("open");
+  });
+  document.querySelectorAll(".modal-backdrop").forEach(m => {
+    m.addEventListener("click", e => { if (e.target === m) m.classList.remove("open"); });
+  });
+
+  function renderPresetEditor(selectedId) {
+    const targetId = presets.some(p => p.id === selectedId) ? selectedId : presets[0].id;
+    editPresetSelect.innerHTML = presets.map(p => `<option value="${p.id}">${escHtml(p.name)}</option>`).join("");
+    editPresetSelect.value = targetId;
+
+    const p = presets.find(x => x.id === targetId);
+    editPresetName.value = p.name;
+    optCaseInsensitive.checked = !!p.caseInsensitive;
+    optRemoveHashStar.checked = !!p.removeHashStar;
+    optStripMarkdown.checked = !!p.stripMarkdown;
+    optStripHtml.checked = !!p.stripHtml;
+    optCleanSpaces.checked = !!p.cleanSpaces;
+    deletePresetBtn.disabled = presets.length <= 1;
+
+    if (!p.rules.length) {
+      rulesTable.innerHTML = `<tr><td colspan="3" style="text-align:center;color:var(--muted);padding:14px">No word replacement rules in this preset.</td></tr>`;
+    } else {
+      rulesTable.innerHTML = `<thead><tr><th>Match Word</th><th>Replacement</th><th style="text-align:right">Action</th></tr></thead><tbody>` +
+        p.rules.map((r, idx) => `
+          <tr>
+            <td><strong>${escHtml(r.from)}</strong></td>
+            <td><code>${escHtml(r.to)}</code></td>
+            <td style="text-align:right">
+              <button type="button" class="btn btn-sm" data-redit="${idx}">Edit</button>
+              <button type="button" class="btn btn-sm btn-danger" data-rdel="${idx}">Delete</button>
+            </td>
+          </tr>
+        `).join("") + `</tbody>`;
+    }
+  }
+
+  function currentEditingPreset() {
+    return presets.find(p => p.id === editPresetSelect.value) || presets[0];
+  }
+
+  editPresetSelect.onchange = () => renderPresetEditor(editPresetSelect.value);
+
+  [editPresetName, optCaseInsensitive, optRemoveHashStar, optStripMarkdown, optStripHtml, optCleanSpaces].forEach(el => {
+    el.addEventListener("change", () => {
+      const p = currentEditingPreset();
+      if (editPresetName.value.trim()) p.name = editPresetName.value.trim();
+      p.caseInsensitive = optCaseInsensitive.checked;
+      p.removeHashStar = optRemoveHashStar.checked;
+      p.stripMarkdown = optStripMarkdown.checked;
+      p.stripHtml = optStripHtml.checked;
+      p.cleanSpaces = optCleanSpaces.checked;
+      saveAll();
+      renderPresetTabs();
+      syncQuickToggles();
+      renderPresetEditor(p.id);
+      if (appState.autoMode) runSanitize();
+    });
+  });
+
+  ruleFrom.addEventListener("input", () => {
+    if (!ruleToEdited) {
+      const w = ruleFrom.value.trim();
+      ruleTo.value = w.length >= 2 && !w.includes("-")
+        ? w.slice(0, w.length <= 4 ? 1 : 2) + "-" + w.slice(w.length <= 4 ? 1 : 2)
+        : w;
+    }
+  });
+  ruleTo.addEventListener("input", () => { ruleToEdited = ruleTo.value.trim().length > 0; });
+
+  addRuleForm.addEventListener("submit", e => {
+    e.preventDefault();
+    const p = currentEditingPreset();
+    const f = ruleFrom.value.trim();
+    const t = ruleTo.value.trim();
+    if (!f || !t) return;
+    const idx = p.rules.findIndex(r => r.from.toLowerCase() === f.toLowerCase());
+    if (idx >= 0) p.rules[idx] = { from: f, to: t };
+    else p.rules.unshift({ from: f, to: t });
+    ruleFrom.value = "";
+    ruleTo.value = "";
+    ruleToEdited = false;
+    saveAll();
+    renderPresetEditor(p.id);
+    if (appState.autoMode) runSanitize();
+  });
+
+  rulesTable.addEventListener("click", e => {
+    const p = currentEditingPreset();
+    const editBtn = e.target.closest("[data-redit]");
+    const delBtn = e.target.closest("[data-rdel]");
+    if (editBtn) {
+      const r = p.rules[Number(editBtn.dataset.redit)];
+      if (!r) return;
+      ruleFrom.value = r.from;
+      ruleTo.value = r.to;
+      ruleToEdited = true;
+      ruleTo.focus();
+    } else if (delBtn) {
+      p.rules.splice(Number(delBtn.dataset.rdel), 1);
+      saveAll();
+      renderPresetEditor(p.id);
+      if (appState.autoMode) runSanitize();
+    }
+  });
+
+  newPresetBtn.onclick = () => {
+    const name = prompt("New preset name:", "Custom Preset");
+    if (!name || !name.trim()) return;
+    const id = "preset_" + Date.now();
+    presets.push({
+      id,
+      name: name.trim(),
+      caseInsensitive: true,
+      removeHashStar: true,
+      stripMarkdown: false,
+      stripHtml: false,
+      cleanSpaces: true,
+      rules: []
+    });
+    appState.activePresetId = id;
+    saveAll();
+    renderPresetTabs();
+    syncQuickToggles();
+    renderPresetEditor(id);
+    if (appState.autoMode) runSanitize();
+  };
+
+  deletePresetBtn.onclick = () => {
+    if (presets.length <= 1) return;
+    const p = currentEditingPreset();
+    if (!confirm(`Delete preset "${p.name}"?`)) return;
+    presets = presets.filter(x => x.id !== p.id);
+    if (appState.activePresetId === p.id) appState.activePresetId = presets[0].id;
+    saveAll();
+    renderPresetTabs();
+    syncQuickToggles();
+    renderPresetEditor(presets[0].id);
+    if (appState.autoMode) runSanitize();
+  };
+
+  function movePreset(dir) {
+    const idx = presets.findIndex(p => p.id === editPresetSelect.value);
+    const next = idx + dir;
+    if (idx < 0 || next < 0 || next >= presets.length) return;
+    [presets[idx], presets[next]] = [presets[next], presets[idx]];
+    saveAll();
+    renderPresetTabs();
+    renderPresetEditor(presets[next].id);
+  }
+  movePresetUp.onclick = () => movePreset(-1);
+  movePresetDown.onclick = () => movePreset(1);
+
+  exportBtn.onclick = () => {
+    const blob = new Blob([JSON.stringify(presets, null, 2)], { type: "application/json" });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = "texan-txt-sanitizer-presets.json";
+    a.click();
+    URL.revokeObjectURL(url);
+  };
+
+  importBtn.onclick = () => importFile.click();
+  importFile.onchange = async e => {
+    const file = e.target.files && e.target.files[0];
+    if (!file) return;
+    try {
+      const data = JSON.parse(await file.text());
+      if (!Array.isArray(data) || !data.length) throw new Error();
+      presets = data.filter(p => p && p.name && Array.isArray(p.rules)).map(p => ({
+        id: p.id || "p_" + Math.random().toString(36).slice(2, 8),
+        name: String(p.name),
+        caseInsensitive: p.caseInsensitive !== false,
+        removeHashStar: p.removeHashStar !== false,
+        stripMarkdown: !!p.stripMarkdown,
+        stripHtml: !!p.stripHtml,
+        cleanSpaces: p.cleanSpaces !== false,
+        rules: p.rules.filter(r => r && r.from && r.to).map(r => ({ from: String(r.from), to: String(r.to) }))
+      }));
+      if (!presets.length) throw new Error();
+      appState.activePresetId = presets[0].id;
+      saveAll();
+      renderPresetTabs();
+      syncQuickToggles();
+      renderPresetEditor(presets[0].id);
+      if (appState.autoMode) runSanitize();
+    } catch {
+      alert("Invalid presets JSON file.");
+    }
+    importFile.value = "";
+  };
+
+  resetPresetsBtn.onclick = () => {
+    if (!confirm("Restore default presets? Custom presets will be replaced.")) return;
+    presets = structuredClone(DEFAULT_PRESETS);
+    appState.activePresetId = presets[0].id;
+    saveAll();
+    renderPresetTabs();
+    syncQuickToggles();
+    renderPresetEditor(presets[0].id);
+    if (appState.autoMode) runSanitize();
+  };
+
+  wipeAllBtn.onclick = () => {
+    if (!confirm("Wipe all saved presets, tabs, and history?")) return;
+    try { Object.values(KEYS).forEach(k => localStorage.removeItem(k)); } catch {}
+    location.reload();
+  };
+
+  historySearch.addEventListener("input", renderHistory);
+  historySort.addEventListener("change", renderHistory);
+  clearHistoryBtn.onclick = () => {
+    if (!confirm("Clear all sanitization history?")) return;
+    historyList = [];
+    saveAll();
+    renderHistory();
+  };
+  historyListEl.addEventListener("click", e => {
+    const cBtn = e.target.closest("[data-hcopy]");
+    const lBtn = e.target.closest("[data-hload]");
+    const dBtn = e.target.closest("[data-hdel]");
+    if (cBtn) {
+      const h = historyList.find(x => x.id === cBtn.dataset.hcopy);
+      if (h) copyText(h.output, cBtn);
+    } else if (lBtn) {
+      const h = historyList.find(x => x.id === lBtn.dataset.hload);
+      if (h) {
+        const t = activeTab();
+        pushUndo(t, inp.value);
+        t.input = h.input;
+        inp.value = h.input;
+        historyModal.classList.remove("open");
+        saveAll();
+        runSanitize();
+      }
+    } else if (dBtn) {
+      historyList = historyList.filter(x => x.id !== dBtn.dataset.hdel);
+      saveAll();
+      renderHistory();
+    }
+  });
+
+  themeSelect.onchange = () => applyTheme(themeSelect.value);
+
+  applyTheme(appState.theme);
+  autoModeToggle.checked = appState.autoMode;
+  shortcutHint.textContent = appState.autoMode
+    ? "Live mode active — edits update output instantly"
+    : "Manual mode — press Ctrl + Enter or click Sanitize";
+  historyCount.textContent = historyList.length;
+  renderPresetTabs();
+  syncQuickToggles();
+  loadActiveTab();
+  requestAnimationFrame(autoGrowInput);
+})();
+</script>
+</body>
+</html>
