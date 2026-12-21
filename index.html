@@ -724,6 +724,7 @@ footer .creator{
         <div class="row-flex" style="margin-bottom:10px">
           <input type="text" class="input-field" id="editPresetName" placeholder="Preset name" style="flex:1">
           <label class="switch-wrap"><input type="checkbox" id="optCaseInsensitive"> Case-insensitive words</label>
+          <label class="switch-wrap" title="Match plurals and extensions like pays, paying, emails, calling"><input type="checkbox" id="optMatchSuffixes"> Match plurals &amp; suffixes (e.g. pay → pays)</label>
         </div>
         <div class="row-flex" style="margin-bottom:12px">
           <label class="switch-wrap"><input type="checkbox" id="optRemoveHashStar"> Remove # &amp; *</label>
@@ -776,20 +777,38 @@ footer .creator{
 
 <script>
 (() => {
+  const CURRENT_RULES_VERSION = 2;
+
   const DEFAULT_FIVERR_RULES = [
     { from: "pay", to: "p-ay" },
+    { from: "paid", to: "p-aid" },
     { from: "payment", to: "p-ayment" },
     { from: "paypal", to: "p-aypal" },
     { from: "payoneer", to: "p-ayoneer" },
     { from: "wise", to: "w-ise" },
     { from: "bank", to: "b-ank" },
     { from: "money", to: "m-oney" },
+    { from: "cash", to: "ca-sh" },
+    { from: "bitcoin", to: "bi-tcoin" },
+    { from: "btc", to: "b-tc" },
+    { from: "cryptocurrency", to: "cryp-tocurrency" },
+    { from: "cryptocurrencies", to: "cryp-tocurrencies" },
+    { from: "crypto", to: "cry-pto" },
+    { from: "ethereum", to: "eth-ereum" },
+    { from: "binance", to: "bi-nance" },
+    { from: "usdt", to: "u-sdt" },
+    { from: "wallet", to: "wa-llet" },
+    { from: "venmo", to: "ve-nmo" },
+    { from: "cashapp", to: "ca-shapp" },
+    { from: "zelle", to: "ze-lle" },
+    { from: "stripe", to: "st-ripe" },
     { from: "email", to: "em-ail" },
     { from: "gmail", to: "gm-ail" },
     { from: "mail", to: "m-ail" },
+    { from: "yahoo", to: "ya-hoo" },
+    { from: "hotmail", to: "ho-tmail" },
     { from: "review", to: "re-view" },
     { from: "feedback", to: "fe-edback" },
-    { from: "Feedback", to: "Fe-edback" },
     { from: "facebook", to: "fa-cebook" },
     { from: "whatsapp", to: "wha-tsapp" },
     { from: "instagram", to: "ins-tagram" },
@@ -797,6 +816,16 @@ footer .creator{
     { from: "skype", to: "sk-ype" },
     { from: "discord", to: "dis-cord" },
     { from: "zoom", to: "z-oom" },
+    { from: "call", to: "ca-ll" },
+    { from: "facetime", to: "fa-cetime" },
+    { from: "linkedin", to: "lin-kedin" },
+    { from: "snapchat", to: "sn-apchat" },
+    { from: "tiktok", to: "ti-ktok" },
+    { from: "twitter", to: "tw-itter" },
+    { from: "messenger", to: "mes-senger" },
+    { from: "wechat", to: "we-chat" },
+    { from: "viber", to: "vi-ber" },
+    { from: "signal", to: "si-gnal" },
     { from: "phone", to: "ph-one" },
     { from: "contact", to: "con-tact" },
     { from: "number", to: "n-umber" },
@@ -806,9 +835,29 @@ footer .creator{
     { from: "fiverr", to: "fi-verr" },
     { from: "upwork", to: "up-work" },
     { from: "rating", to: "ra-ting" },
-    { from: "Rating", to: "Ra-ting" },
     { from: "ratings", to: "ra-tings" },
-    { from: "Ratings", to: "Ra-tings" }
+    { from: "sexual harassment", to: "se-xual ha-rassment" },
+    { from: "sexual", to: "se-xual" },
+    { from: "sex", to: "s-ex" },
+    { from: "harassment", to: "ha-rassment" },
+    { from: "harass", to: "ha-rass" },
+    { from: "porn", to: "po-rn" },
+    { from: "nude", to: "nu-de" },
+    { from: "nudity", to: "nu-dity" },
+    { from: "adult", to: "ad-ult" },
+    { from: "nsfw", to: "ns-fw" },
+    { from: "abuse", to: "ab-use" },
+    { from: "abusive", to: "ab-usive" },
+    { from: "scam", to: "sc-am" },
+    { from: "fraud", to: "fr-aud" },
+    { from: "illegal", to: "il-legal" },
+    { from: "hack", to: "ha-ck" },
+    { from: "crack", to: "cr-ack" },
+    { from: "spam", to: "sp-am" },
+    { from: "weapon", to: "we-apon" },
+    { from: "drug", to: "dr-ug" },
+    { from: "violence", to: "vi-olence" },
+    { from: "threat", to: "th-reat" }
   ];
 
   const DEFAULT_PRESETS = [
@@ -816,6 +865,7 @@ footer .creator{
       id: "fiverr",
       name: "Fiverr Sanitizer",
       caseInsensitive: true,
+      matchSuffixes: true,
       removeHashStar: true,
       stripMarkdown: false,
       stripHtml: false,
@@ -826,6 +876,7 @@ footer .creator{
       id: "markdown",
       name: "Clean Markdown",
       caseInsensitive: true,
+      matchSuffixes: true,
       removeHashStar: true,
       stripMarkdown: true,
       stripHtml: false,
@@ -836,6 +887,7 @@ footer .creator{
       id: "spaces",
       name: "Clean Spaces",
       caseInsensitive: true,
+      matchSuffixes: true,
       removeHashStar: true,
       stripMarkdown: false,
       stripHtml: false,
@@ -846,6 +898,7 @@ footer .creator{
       id: "stripcode",
       name: "Strip Code & HTML",
       caseInsensitive: true,
+      matchSuffixes: true,
       removeHashStar: true,
       stripMarkdown: true,
       stripHtml: true,
@@ -856,6 +909,7 @@ footer .creator{
       id: "restore",
       name: "Restore Words",
       caseInsensitive: true,
+      matchSuffixes: true,
       removeHashStar: false,
       stripMarkdown: false,
       stripHtml: false,
@@ -882,7 +936,8 @@ footer .creator{
   };
 
   let presets = getStore(KEYS.presets, null);
-  if (!Array.isArray(presets) || !presets.length) {
+  const hadStoredPresets = Array.isArray(presets) && presets.length > 0;
+  if (!hadStoredPresets) {
     presets = structuredClone(DEFAULT_PRESETS);
   }
 
@@ -892,12 +947,43 @@ footer .creator{
   }
 
   let appState = getStore(KEYS.state, null) || {};
+  const savedRulesVersion = Number(appState.rulesVersion || (hadStoredPresets ? 1 : CURRENT_RULES_VERSION));
   appState = {
     activePresetId: presets.some(p => p.id === appState.activePresetId) ? appState.activePresetId : presets[0].id,
     activeTabId: tabs.some(t => t.id === appState.activeTabId) ? appState.activeTabId : tabs[0].id,
     autoMode: typeof appState.autoMode === "boolean" ? appState.autoMode : true,
-    theme: appState.theme || "texan"
+    theme: appState.theme || "texan",
+    rulesVersion: savedRulesVersion
   };
+
+  if (hadStoredPresets && appState.rulesVersion < CURRENT_RULES_VERSION) {
+    presets.forEach(p => {
+      if (typeof p.matchSuffixes !== "boolean") p.matchSuffixes = true;
+    });
+    const fiverrPreset = presets.find(p => p.id === "fiverr");
+    if (fiverrPreset && Array.isArray(fiverrPreset.rules)) {
+      const existing = new Set(fiverrPreset.rules.map(r => String(r.from || "").toLowerCase()));
+      for (const r of DEFAULT_FIVERR_RULES) {
+        if (!existing.has(r.from.toLowerCase())) {
+          fiverrPreset.rules.push({ ...r });
+          existing.add(r.from.toLowerCase());
+        }
+      }
+    }
+    const restorePreset = presets.find(p => p.id === "restore");
+    if (restorePreset && Array.isArray(restorePreset.rules)) {
+      const existing = new Set(restorePreset.rules.map(r => String(r.from || "").toLowerCase()));
+      for (const r of DEFAULT_FIVERR_RULES) {
+        if (!existing.has(r.to.toLowerCase())) {
+          restorePreset.rules.push({ from: r.to, to: r.from });
+          existing.add(r.to.toLowerCase());
+        }
+      }
+    }
+    appState.rulesVersion = CURRENT_RULES_VERSION;
+    setStore(KEYS.presets, presets);
+    setStore(KEYS.state, appState);
+  }
 
   let historyList = getStore(KEYS.history, []);
   if (!Array.isArray(historyList)) historyList = [];
@@ -948,6 +1034,7 @@ footer .creator{
   const editPresetSelect = document.getElementById("editPresetSelect");
   const editPresetName = document.getElementById("editPresetName");
   const optCaseInsensitive = document.getElementById("optCaseInsensitive");
+  const optMatchSuffixes = document.getElementById("optMatchSuffixes");
   const optRemoveHashStar = document.getElementById("optRemoveHashStar");
   const optStripMarkdown = document.getElementById("optStripMarkdown");
   const optStripHtml = document.getElementById("optStripHtml");
@@ -1088,6 +1175,7 @@ footer .creator{
     }
 
     const ci = !!preset.caseInsensitive;
+    const matchSuffixes = preset.matchSuffixes !== false;
     const lookup = Object.create(null);
     const keys = [];
     for (const r of rules) {
@@ -1101,8 +1189,9 @@ footer .creator{
     if (!keys.length) return [{ original: preText, current: preText, changed: false, restored: false }];
 
     keys.sort((a, b) => b.length - a.length);
-    const pattern = keys.map(k => (/^\w/.test(k) ? "\\b" : "") + escRegex(k) + (/\w$/.test(k) ? "\\b" : "")).join("|");
-    const re = new RegExp("(" + pattern + ")", ci ? "gi" : "g");
+    const alt = keys.map(k => (/^\w/.test(k) ? "\\b" : "") + escRegex(k) + (!matchSuffixes && /\w$/.test(k) ? "\\b" : "")).join("|");
+    const pattern = matchSuffixes ? `(${alt})([A-Za-z0-9_]*)` : `(${alt})`;
+    const re = new RegExp(pattern, ci ? "gi" : "g");
 
     const segs = [];
     let last = 0, m;
@@ -1112,8 +1201,10 @@ footer .creator{
         const plainChunk = preText.slice(last, m.index);
         segs.push({ original: plainChunk, current: plainChunk, changed: false, restored: false });
       }
-      const key = ci ? m[0].toLowerCase() : m[0];
-      const replacement = applyCase(m[0], lookup[key], ci);
+      const baseMatched = m[1];
+      const suffix = matchSuffixes ? (m[2] || "") : "";
+      const key = ci ? baseMatched.toLowerCase() : baseMatched;
+      const replacement = applyCase(baseMatched, lookup[key], ci) + suffix;
       segs.push({
         original: m[0],
         current: replacement,
@@ -1451,7 +1542,7 @@ footer .creator{
   sampleBtn.onclick = () => {
     const t = activeTab();
     if (inp.value) pushUndo(t, inp.value);
-    t.input = "### Hello **Client**!   Please   send your   **PayPal**   email   or *WhatsApp*   number.\n\n\n* Leave a Facebook review   and feedback!   #order";
+    t.input = "### Hello **Client**!   Please   send your   **PayPal**   emails, calls,   or *WhatsApp*   numbers. No bitcoin or cryptocurrency pays!\n\n\n* Leave Facebook reviews   and feedback!   #order";
     inp.value = t.input;
     saveAll();
     runSanitize();
@@ -1631,6 +1722,7 @@ footer .creator{
     const p = presets.find(x => x.id === targetId);
     editPresetName.value = p.name;
     optCaseInsensitive.checked = !!p.caseInsensitive;
+    optMatchSuffixes.checked = p.matchSuffixes !== false;
     optRemoveHashStar.checked = !!p.removeHashStar;
     optStripMarkdown.checked = !!p.stripMarkdown;
     optStripHtml.checked = !!p.stripHtml;
@@ -1660,11 +1752,12 @@ footer .creator{
 
   editPresetSelect.onchange = () => renderPresetEditor(editPresetSelect.value);
 
-  [editPresetName, optCaseInsensitive, optRemoveHashStar, optStripMarkdown, optStripHtml, optCleanSpaces].forEach(el => {
+  [editPresetName, optCaseInsensitive, optMatchSuffixes, optRemoveHashStar, optStripMarkdown, optStripHtml, optCleanSpaces].forEach(el => {
     el.addEventListener("change", () => {
       const p = currentEditingPreset();
       if (editPresetName.value.trim()) p.name = editPresetName.value.trim();
       p.caseInsensitive = optCaseInsensitive.checked;
+      p.matchSuffixes = optMatchSuffixes.checked;
       p.removeHashStar = optRemoveHashStar.checked;
       p.stripMarkdown = optStripMarkdown.checked;
       p.stripHtml = optStripHtml.checked;
@@ -1731,6 +1824,7 @@ footer .creator{
       id,
       name: name.trim(),
       caseInsensitive: true,
+      matchSuffixes: true,
       removeHashStar: true,
       stripMarkdown: false,
       stripHtml: false,
@@ -1791,6 +1885,7 @@ footer .creator{
         id: p.id || "p_" + Math.random().toString(36).slice(2, 8),
         name: String(p.name),
         caseInsensitive: p.caseInsensitive !== false,
+        matchSuffixes: p.matchSuffixes !== false,
         removeHashStar: p.removeHashStar !== false,
         stripMarkdown: !!p.stripMarkdown,
         stripHtml: !!p.stripHtml,
@@ -1814,6 +1909,7 @@ footer .creator{
     if (!confirm("Restore default presets? Custom presets will be replaced.")) return;
     presets = structuredClone(DEFAULT_PRESETS);
     appState.activePresetId = presets[0].id;
+    appState.rulesVersion = CURRENT_RULES_VERSION;
     saveAll();
     renderPresetTabs();
     syncQuickToggles();
