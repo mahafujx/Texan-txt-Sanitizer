@@ -2623,7 +2623,7 @@ footer .creator{
   syncQuickToggles();
   loadActiveTab();
 
-  // Gentle background snowfall + ground accumulation + interactive Snowman + cute frequent Polar Bear chase
+  // Gentle background snowfall + ground accumulation + interactive Snowman + upright 3D-style Polar Bear chase
   (() => {
     const canvas = document.getElementById("snowCanvas");
     const groundCanvas = document.getElementById("snowGroundCanvas");
@@ -2697,7 +2697,7 @@ footer .creator{
     let bear = {
       active: false,
       x: -70,
-      speed: 236,
+      speed: 234,
       runPhase: 0,
       roarTimer: 0,
       speechText: "",
@@ -3054,52 +3054,90 @@ footer .creator{
     }
 
     function drawPolarBear(c, groundY, dark) {
-      const bounce = Math.abs(Math.sin(bear.runPhase)) * 3.2;
-      const tilt = Math.sin(bear.runPhase) * 0.07;
-      const strideA = Math.sin(bear.runPhase);
-      const strideB = Math.cos(bear.runPhase);
-      const strokeCol = dark ? "#94a3b8" : "#475569";
-      const farFur = dark ? "#cbd5e1" : "#e0f2fe";
-      const nearFur = "#ffffff";
-      const shadeFur = dark ? "rgba(148, 163, 184, 0.25)" : "rgba(186, 230, 253, 0.55)";
+      const bounce = Math.abs(Math.sin(bear.runPhase)) * 4.0;
+      const tilt = 0.13 + Math.sin(bear.runPhase) * 0.045;
+      const stride = Math.sin(bear.runPhase);
+      const rimCol = dark ? "rgba(148, 163, 184, 0.85)" : "rgba(100, 116, 139, 0.65)";
       const isRoaring = bear.roarTimer > 0 || bear.speechTimer > 0;
 
-      function drawBearLeg(px, py, ang, fur, isNear) {
+      function makeFurGrad(cx, cy, rOuter, isFar = false) {
+        const g = c.createRadialGradient(cx - 2, cy - 3, 1.5, cx, cy, rOuter);
+        if (isFar) {
+          g.addColorStop(0, dark ? "#e2e8f0" : "#f1f5f9");
+          g.addColorStop(1, dark ? "#94a3b8" : "#cbd5e1");
+        } else {
+          g.addColorStop(0, "#ffffff");
+          g.addColorStop(0.6, "#f8fafc");
+          g.addColorStop(1, dark ? "#cbd5e1" : "#dbeafe");
+        }
+        return g;
+      }
+
+      function drawBipedalLeg(lx, ly, ang, isFar) {
         c.save();
-        c.translate(px, py);
+        c.translate(lx, ly);
         c.rotate(ang);
         c.beginPath();
-        c.moveTo(-4.0, -1.5);
-        c.quadraticCurveTo(-4.6, 5.8, -3.7, 10.2);
-        c.quadraticCurveTo(-3.4, 12.6, 0.5, 12.6);
-        c.quadraticCurveTo(5.6, 12.6, 5.4, 10.1);
-        c.quadraticCurveTo(5.0, 7.6, 3.6, 5.6);
-        c.quadraticCurveTo(4.0, 2.0, 3.8, -1.5);
-        if (!isNear) c.closePath();
-        c.fillStyle = fur;
+        c.moveTo(-5.5, -1.5);
+        c.quadraticCurveTo(-6.2, 7.5, -4.6, 13.0);
+        c.quadraticCurveTo(-4.8, 16.5, -1.0, 16.5);
+        c.quadraticCurveTo(6.6, 16.5, 7.2, 14.0);
+        c.quadraticCurveTo(7.4, 11.4, 4.6, 10.6);
+        c.quadraticCurveTo(5.6, 5.2, 5.4, -1.5);
+        if (isFar) c.closePath();
+
+        c.fillStyle = makeFurGrad(0, 8, 14, isFar);
         c.fill();
-        c.strokeStyle = strokeCol;
-        c.lineWidth = 1.25;
+        c.strokeStyle = rimCol;
+        c.lineWidth = 1.05;
         c.lineCap = "round";
         c.lineJoin = "round";
         c.stroke();
 
-        // Cute tiny paw-toe lines
-        c.beginPath();
-        c.moveTo(2.7, 12.3);
-        c.lineTo(2.7, 10.5);
-        c.moveTo(4.1, 11.9);
-        c.lineTo(3.9, 10.3);
-        c.lineWidth = 0.9;
-        c.stroke();
+        // Tiny dark bear claws on foot toes (just like reference)
+        c.fillStyle = "#334155";
+        for (let t = 0; t < 3; t++) {
+          c.beginPath();
+          c.ellipse(3.3 + t * 1.55, 15.8 - t * 0.25, 0.75, 1.05, 0.2, 0, Math.PI * 2);
+          c.fill();
+        }
         c.restore();
       }
 
-      // Soft ground shadow
+      function drawChubbyArm(ax, ay, ang, isFar) {
+        c.save();
+        c.translate(ax, ay);
+        c.rotate(ang);
+        c.beginPath();
+        c.moveTo(-3.8, -2.5);
+        c.bezierCurveTo(-5.2, 3.5, -4.6, 10.5, -2.2, 13.2);
+        c.bezierCurveTo(-0.2, 15.4, 4.8, 14.6, 5.4, 11.5);
+        c.bezierCurveTo(6.2, 7.5, 4.8, 1.5, 3.4, -2.5);
+        if (isFar) c.closePath();
+
+        c.fillStyle = makeFurGrad(0, 5, 12, isFar);
+        c.fill();
+        c.strokeStyle = rimCol;
+        c.lineWidth = 1.05;
+        c.lineCap = "round";
+        c.lineJoin = "round";
+        c.stroke();
+
+        // 3 cute dark paw claws
+        c.fillStyle = "#334155";
+        for (let t = 0; t < 3; t++) {
+          c.beginPath();
+          c.ellipse(0.4 + t * 1.5, 13.6 - t * 0.4, 0.65, 1.05, 0.15, 0, Math.PI * 2);
+          c.fill();
+        }
+        c.restore();
+      }
+
+      // Ground shadow
       c.save();
-      c.fillStyle = dark ? "rgba(0,0,0,0.34)" : "rgba(15,23,42,0.13)";
+      c.fillStyle = dark ? "rgba(0,0,0,0.36)" : "rgba(15,23,42,0.14)";
       c.beginPath();
-      c.ellipse(bear.x, groundY - 1, 22, 3.5, 0, 0, Math.PI * 2);
+      c.ellipse(bear.x, groundY - 1, 18.5, 3.8, 0, 0, Math.PI * 2);
       c.fill();
       c.restore();
 
@@ -3107,157 +3145,200 @@ footer .creator{
       c.translate(bear.x, groundY - 1 - bounce);
       c.rotate(tilt);
 
-      // Far-side legs (behind body)
-      drawBearLeg(-13.5, -12.0, -strideA * 0.56, farFur, false);
-      drawBearLeg(10.5, -11.5, strideB * 0.56, farFur, false);
+      // 1. Far arm reaching forward to grab snowman
+      drawChubbyArm(9.5, -36.5, -0.78 - stride * 0.45, true);
 
-      // Far-side cute round ear
+      // 2. Far hind leg
+      drawBipedalLeg(4.2, -16.5, -stride * 0.52, true);
+
+      // 3. Cute little round pom-pom tail on back
       c.save();
-      c.fillStyle = farFur;
-      c.strokeStyle = strokeCol;
-      c.lineWidth = 1.2;
+      c.fillStyle = makeFurGrad(-15, -17, 6, true);
+      c.strokeStyle = rimCol;
+      c.lineWidth = 1.0;
       c.beginPath();
-      c.arc(20.0, -29.2, 3.4, 0, Math.PI * 2);
+      c.arc(-16.0, -17.0, 3.2, 0, Math.PI * 2);
       c.fill();
       c.stroke();
       c.restore();
 
-      // Fluffy pom-pom polar bear tail
-      c.save();
-      c.fillStyle = nearFur;
-      c.strokeStyle = strokeCol;
-      c.lineWidth = 1.25;
+      // 4. Plump pear-shaped 3D torso + neck
       c.beginPath();
-      c.arc(-22.2, -18.2 + strideA * 0.6, 3.7, 0, Math.PI * 2);
-      c.fill();
-      c.stroke();
-      c.restore();
-
-      // Continuous organic polar bear silhouette (rump -> back -> head -> snout -> belly)
-      c.beginPath();
-      c.moveTo(-21.5, -15.5);
-      c.bezierCurveTo(-22.5, -26.8, -10.5, -28.8, 2.0, -26.5);
-      c.bezierCurveTo(8.5, -25.4, 12.2, -29.8, 17.5, -30.0);
-      c.bezierCurveTo(22.5, -30.2, 25.5, -26.4, 29.2, -24.8);
-      c.bezierCurveTo(32.8, -23.4, 33.0, -20.2, 30.2, -18.8);
-      c.bezierCurveTo(27.2, -17.4, 23.6, -18.2, 20.4, -17.2);
-      c.bezierCurveTo(17.5, -14.2, 16.2, -10.2, 11.4, -9.4);
-      c.bezierCurveTo(3.8, -8.3, -8.0, -8.4, -15.2, -10.4);
-      c.bezierCurveTo(-20.4, -11.8, -21.2, -13.2, -21.5, -15.5);
+      c.moveTo(-10.5, -43.5);
+      c.bezierCurveTo(-15.5, -37.0, -18.5, -24.0, -14.5, -15.5);
+      c.bezierCurveTo(-10.5, -8.5, 8.5, -8.0, 14.5, -15.0);
+      c.bezierCurveTo(18.5, -21.5, 16.0, -34.5, 10.5, -43.5);
       c.closePath();
 
-      c.fillStyle = nearFur;
+      const bodyGrad = c.createRadialGradient(3, -32, 3, 0, -25, 24);
+      bodyGrad.addColorStop(0, "#ffffff");
+      bodyGrad.addColorStop(0.58, "#f8fafc");
+      bodyGrad.addColorStop(1, dark ? "#cbd5e1" : "#dbeafe");
+      c.fillStyle = bodyGrad;
       c.fill();
 
-      // Subtle cool icy-blue belly & chest shading inside silhouette
+      // Soft lower belly 3D shading inside torso
       c.save();
       c.clip();
-      c.fillStyle = shadeFur;
+      c.fillStyle = dark ? "rgba(148, 163, 184, 0.25)" : "rgba(148, 163, 184, 0.18)";
       c.beginPath();
-      c.ellipse(-2.0, -9.2, 19.5, 4.2, 0, 0, Math.PI * 2);
-      c.fill();
-      c.beginPath();
-      c.ellipse(15.5, -13.5, 5.5, 4.5, -0.3, 0, Math.PI * 2);
+      c.ellipse(0, -12.5, 15.5, 5.5, 0, 0, Math.PI * 2);
       c.fill();
       c.restore();
 
-      // Outer body stroke
-      c.strokeStyle = strokeCol;
-      c.lineWidth = 1.3;
-      c.lineJoin = "round";
+      c.strokeStyle = rimCol;
+      c.lineWidth = 1.1;
       c.stroke();
 
-      // Near-side round ear (blends seamlessly at base)
+      // 5. Near hind leg (seamless merge into hip)
+      drawBipedalLeg(-5.2, -16.5, stride * 0.52, false);
+
+      // 6. Ears (far & near, soft taupe/gray inner ear like reference)
       c.save();
-      c.fillStyle = nearFur;
+      c.fillStyle = makeFurGrad(9.5, -60.5, 5, true);
+      c.strokeStyle = rimCol;
+      c.lineWidth = 1.0;
       c.beginPath();
-      c.arc(14.8, -29.2, 3.8, 0, Math.PI * 2);
+      c.arc(9.5, -60.5, 3.6, 0, Math.PI * 2);
       c.fill();
-      c.strokeStyle = strokeCol;
-      c.lineWidth = 1.25;
-      c.lineCap = "round";
-      c.beginPath();
-      c.arc(14.8, -29.2, 3.8, Math.PI * 0.9, Math.PI * 2.08);
       c.stroke();
-      c.fillStyle = "#fbcfe8";
+      c.fillStyle = "#94a3b8";
       c.beginPath();
-      c.arc(15.1, -29.0, 1.75, 0, Math.PI * 2);
+      c.arc(9.8, -60.3, 1.8, 0, Math.PI * 2);
       c.fill();
       c.restore();
 
-      // Soft rosy cheek blush
+      // 7. Chubby 3D Head (pear-cheeked like reference)
+      c.beginPath();
+      c.moveTo(-7.5, -56.5);
+      c.bezierCurveTo(-11.8, -50.5, -11.5, -41.5, -1.5, -40.5);
+      c.bezierCurveTo(7.5, -39.8, 13.5, -44.2, 13.0, -51.5);
+      c.bezierCurveTo(12.5, -58.5, 7.5, -62.2, 1.5, -62.0);
+      c.bezierCurveTo(-3.5, -61.8, -5.8, -59.5, -7.5, -56.5);
+      c.closePath();
+
+      const headGrad = c.createRadialGradient(3, -53, 2, 1, -50, 15);
+      headGrad.addColorStop(0, "#ffffff");
+      headGrad.addColorStop(0.65, "#f8fafc");
+      headGrad.addColorStop(1, dark ? "#cbd5e1" : "#dbeafe");
+      c.fillStyle = headGrad;
+      c.fill();
+      c.strokeStyle = rimCol;
+      c.lineWidth = 1.05;
+      c.stroke();
+
+      // Near ear
       c.save();
-      c.fillStyle = "rgba(251, 113, 133, 0.36)";
+      c.fillStyle = makeFurGrad(-6.2, -59.8, 5, false);
       c.beginPath();
-      c.ellipse(21.2, -21.2, 2.3, 1.35, 0, 0, Math.PI * 2);
+      c.arc(-6.2, -59.8, 3.8, 0, Math.PI * 2);
+      c.fill();
+      c.strokeStyle = rimCol;
+      c.lineWidth = 1.0;
+      c.beginPath();
+      c.arc(-6.2, -59.8, 3.8, Math.PI * 0.72, Math.PI * 1.98);
+      c.stroke();
+      c.fillStyle = "#94a3b8";
+      c.beginPath();
+      c.arc(-6.0, -59.6, 1.9, 0, Math.PI * 2);
       c.fill();
       c.restore();
 
-      // Cute open roaring mouth or playful grin
+      // 8. Rounded 3D Muzzle / Snout
+      const muzGrad = c.createRadialGradient(11.5, -49.5, 1.5, 10.5, -47.5, 9);
+      muzGrad.addColorStop(0, "#ffffff");
+      muzGrad.addColorStop(0.65, "#f8fafc");
+      muzGrad.addColorStop(1, dark ? "#cbd5e1" : "#e2e8f0");
+      c.fillStyle = muzGrad;
+      c.beginPath();
+      c.ellipse(10.5, -47.5, 7.6, 5.5, 0.06, 0, Math.PI * 2);
+      c.fill();
+      c.strokeStyle = dark ? "rgba(148,163,184,0.55)" : "rgba(148,163,184,0.45)";
+      c.lineWidth = 0.8;
+      c.beginPath();
+      c.ellipse(10.5, -47.5, 7.6, 5.5, 0.06, -0.4, Math.PI * 0.85);
+      c.stroke();
+
+      // 9. Mouth (happy-roaring open mouth or friendly determined grin)
       if (isRoaring) {
-        c.save();
-        c.fillStyle = "#9f1239";
+        c.fillStyle = "#4c0519";
         c.beginPath();
-        c.ellipse(26.6, -19.2, 3.1, 2.0, 0.08, 0, Math.PI * 2);
+        c.ellipse(11.2, -45.2, 4.2, 2.3, 0.05, 0, Math.PI * 2);
         c.fill();
         c.fillStyle = "#fb7185";
         c.beginPath();
-        c.ellipse(26.5, -18.2, 1.7, 0.9, 0, 0, Math.PI * 2);
+        c.ellipse(11.2, -44.2, 2.4, 1.1, 0, 0, Math.PI * 2);
         c.fill();
-        // Tiny cute white tooth
-        c.fillStyle = "#ffffff";
-        c.beginPath();
-        c.moveTo(25.2, -20.5);
-        c.lineTo(26.0, -19.2);
-        c.lineTo(26.8, -20.5);
-        c.fill();
-        c.restore();
       } else {
-        c.save();
         c.strokeStyle = "#334155";
-        c.lineWidth = 1.15;
+        c.lineWidth = 1.2;
         c.lineCap = "round";
         c.beginPath();
-        c.arc(27.2, -20.2, 2.2, 0.15 * Math.PI, 0.85 * Math.PI);
+        c.moveTo(6.2, -46.8);
+        c.quadraticCurveTo(10.5, -44.2, 15.2, -46.2);
         c.stroke();
-        c.restore();
       }
 
-      // Glossy button polar bear nose + tiny shine
-      c.save();
-      c.fillStyle = "#0f172a";
+      // 10. Iconic Big Dark Oval Polar Bear Nose + glossy highlight
+      const noseGrad = c.createRadialGradient(14.5, -52.0, 0.5, 15.2, -51.0, 4.2);
+      noseGrad.addColorStop(0, "#475569");
+      noseGrad.addColorStop(0.55, "#1e293b");
+      noseGrad.addColorStop(1, "#020617");
+      c.fillStyle = noseGrad;
       c.beginPath();
-      c.ellipse(30.6, -22.2, 2.25, 1.7, -0.15, 0, Math.PI * 2);
+      c.ellipse(15.2, -50.8, 3.6, 2.35, -0.08, 0, Math.PI * 2);
       c.fill();
-      c.fillStyle = "rgba(255,255,255,0.75)";
+      c.fillStyle = "rgba(255,255,255,0.55)";
       c.beginPath();
-      c.arc(30.1, -22.8, 0.55, 0, Math.PI * 2);
+      c.ellipse(14.2, -51.8, 1.1, 0.55, -0.2, 0, Math.PI * 2);
       c.fill();
-      c.restore();
 
-      // Big expressive eye + catchlight + cute determined brow
-      c.save();
+      // 11. Expressive Cartoon Eyes (white sclera + pupil + catchlight) & Eyebrows
+      // Far eye
+      c.fillStyle = "#ffffff";
+      c.strokeStyle = "rgba(100,116,139,0.5)";
+      c.lineWidth = 0.7;
+      c.beginPath();
+      c.ellipse(10.6, -55.4, 1.8, 2.25, 0, 0, Math.PI * 2);
+      c.fill();
+      c.stroke();
       c.fillStyle = "#0f172a";
       c.beginPath();
-      c.arc(22.0, -24.8, 1.65, 0, Math.PI * 2);
+      c.arc(11.1, -55.3, 1.0, 0, Math.PI * 2);
       c.fill();
       c.fillStyle = "#ffffff";
       c.beginPath();
-      c.arc(22.5, -25.3, 0.6, 0, Math.PI * 2);
+      c.arc(11.4, -55.7, 0.35, 0, Math.PI * 2);
       c.fill();
 
-      c.strokeStyle = "#0f172a";
+      // Near eye
+      c.fillStyle = "#ffffff";
+      c.beginPath();
+      c.ellipse(5.8, -55.2, 2.05, 2.45, 0, 0, Math.PI * 2);
+      c.fill();
+      c.stroke();
+      c.fillStyle = "#0f172a";
+      c.beginPath();
+      c.arc(6.4, -55.1, 1.15, 0, Math.PI * 2);
+      c.fill();
+      c.fillStyle = "#ffffff";
+      c.beginPath();
+      c.arc(6.75, -55.55, 0.42, 0, Math.PI * 2);
+      c.fill();
+
+      // Curved expressive eyebrows
+      c.strokeStyle = "#1e293b";
       c.lineWidth = 1.25;
       c.lineCap = "round";
       c.beginPath();
-      c.moveTo(19.9, -27.2);
-      c.lineTo(23.5, -26.3);
+      c.moveTo(3.8, -58.5);
+      c.quadraticCurveTo(5.6, -59.5, 7.6, -58.3);
+      c.moveTo(9.4, -58.5);
+      c.quadraticCurveTo(10.9, -59.6, 12.3, -58.4);
       c.stroke();
-      c.restore();
 
-      // Near-side legs (seamless open top merges smoothly into body)
-      drawBearLeg(-11.5, -12.2, strideA * 0.62, nearFur, true);
-      drawBearLeg(11.2, -11.5, -strideB * 0.62, nearFur, true);
+      // 12. Near chunky arm pumping in front (seamless open shoulder)
+      drawChubbyArm(-6.5, -36.5, 0.22 + stride * 0.52, false);
 
       c.restore();
     }
@@ -3370,7 +3451,7 @@ footer .creator{
 
       if (bear.active) {
         bear.x += bear.speed * dt;
-        bear.runPhase += dt * 16.5;
+        bear.runPhase += dt * 15.5;
         if (bear.roarTimer > 0) bear.roarTimer = Math.max(0, bear.roarTimer - dt);
         if (bear.speechTimer > 0) {
           bear.speechTimer = Math.max(0, bear.speechTimer - dt);
@@ -3381,10 +3462,10 @@ footer .creator{
         }
 
         if (Math.random() < 0.6) {
-          spawnSweepPuff(bear.x - 16, baseY - 3, 1);
+          spawnSweepPuff(bear.x - 14, baseY - 3, 1);
         }
-        const bStart = clamp(Math.floor((bear.x - 16) / BIN_SIZE), 0, bins.length - 1);
-        const bEnd = clamp(Math.floor((bear.x + 16) / BIN_SIZE), 0, bins.length - 1);
+        const bStart = clamp(Math.floor((bear.x - 14) / BIN_SIZE), 0, bins.length - 1);
+        const bEnd = clamp(Math.floor((bear.x + 14) / BIN_SIZE), 0, bins.length - 1);
         for (let i = bStart; i <= bEnd; i++) {
           bins[i] *= 0.65;
           if (bins[i] < 0.25) bins[i] = 0;
@@ -3615,7 +3696,7 @@ footer .creator{
       if (bear.active) {
         drawPolarBear(gCtx, baseY, dark);
         if (bear.speechTimer > 0 && bear.speechText) {
-          drawSpeechBubble(gCtx, bear.x + 14, baseY - 40, bear.speechText, dark, "#ef4444");
+          drawSpeechBubble(gCtx, bear.x + 8, baseY - 72, bear.speechText, dark, "#ef4444");
         }
       }
 
