@@ -114,6 +114,29 @@
   --danger:#fb7185;--ok:#4ade80;--shadow:0 10px 28px rgba(0,0,0,.45);color-scheme:dark;
 }
 
+@keyframes fadeSlideUp{
+  from{opacity:0;transform:translateY(10px)}
+  to{opacity:1;transform:translateY(0)}
+}
+@keyframes modalPop{
+  from{opacity:0;transform:scale(.95) translateY(8px)}
+  to{opacity:1;transform:scale(1) translateY(0)}
+}
+@keyframes popoverIn{
+  from{opacity:0;transform:translateY(4px) scale(.96)}
+  to{opacity:1;transform:translateY(0) scale(1)}
+}
+@keyframes sanitizeFlash{
+  0%{box-shadow:0 0 0 0 rgba(246,200,21,.45)}
+  50%{box-shadow:0 0 0 5px rgba(246,200,21,.22)}
+  100%{box-shadow:0 2px 10px rgba(0,0,0,.03)}
+}
+@keyframes copyPop{
+  0%{transform:scale(1)}
+  40%{transform:scale(1.06)}
+  100%{transform:scale(1)}
+}
+
 *{box-sizing:border-box}
 body{
   margin:0;
@@ -123,6 +146,7 @@ body{
   line-height:1.5;
   padding-top:env(safe-area-inset-top,0px);
   padding-bottom:env(safe-area-inset-bottom,0px);
+  transition:background-color .25s ease,color .25s ease;
 }
 button,input,select,textarea{font:inherit;color:inherit}
 .app{
@@ -157,6 +181,8 @@ button,input,select,textarea{font:inherit;color:inherit}
   border-bottom:3px solid var(--accent);
   border-radius:14px;
   box-shadow:var(--shadow);
+  animation:fadeSlideUp .35s cubic-bezier(.22,1,.36,1) both;
+  transition:background-color .25s ease,border-color .25s ease;
 }
 .brand{
   display:flex;
@@ -172,6 +198,11 @@ button,input,select,textarea{font:inherit;color:inherit}
   border-radius:10px;
   padding:5px 12px 5px 8px;
   box-shadow:0 2px 10px rgba(0,0,0,.15);
+  transition:transform .2s cubic-bezier(.22,1,.36,1),box-shadow .2s ease;
+}
+.texan-logo-badge:hover{
+  transform:translateY(-2px);
+  box-shadow:0 6px 18px rgba(246,200,21,.32);
 }
 .texan-logo-badge svg{
   display:block;
@@ -203,19 +234,47 @@ button,input,select,textarea{font:inherit;color:inherit}
   font-weight:600;
   cursor:pointer;
   display:inline-flex;align-items:center;gap:6px;
-  transition:background .12s,border-color .12s,transform .05s;
+  transition:background .15s ease,border-color .15s ease,transform .12s cubic-bezier(.22,1,.36,1),box-shadow .15s ease;
 }
-.btn:hover{background:var(--surface-2);border-color:var(--muted)}
-.btn:active{transform:translateY(1px)}
+.btn:hover:not(:disabled){
+  background:var(--surface-2);
+  border-color:var(--muted);
+  transform:translateY(-1px);
+  box-shadow:0 3px 10px rgba(0,0,0,.06);
+}
+.btn:active:not(:disabled){transform:translateY(0) scale(.97)}
 .btn:disabled{opacity:.45;cursor:not-allowed;transform:none}
 .btn-primary{
+  position:relative;
+  overflow:hidden;
   background:var(--accent);border-color:var(--accent);color:var(--accent-text);
   font-weight:700;
 }
-.btn-primary:hover{background:var(--accent-hover);border-color:var(--accent-hover)}
+.btn-primary::after{
+  content:"";
+  position:absolute;
+  top:0;
+  left:-120%;
+  width:60%;
+  height:100%;
+  background:linear-gradient(120deg,transparent,rgba(255,255,255,.38),transparent);
+  transform:skewX(-20deg);
+  transition:left .45s ease;
+  pointer-events:none;
+}
+.btn-primary:hover:not(:disabled)::after{left:140%}
+.btn-primary:hover:not(:disabled){
+  background:var(--accent-hover);
+  border-color:var(--accent-hover);
+  box-shadow:0 4px 14px rgba(246,200,21,.35);
+}
 .btn-sm{padding:4px 9px;font-size:.77rem;border-radius:6px}
 .btn-danger{color:var(--danger)}
-.btn-ok{color:var(--ok) !important;border-color:var(--ok) !important}
+.btn-ok{
+  color:var(--ok) !important;
+  border-color:var(--ok) !important;
+  animation:copyPop .28s ease;
+}
 select.select{
   border:1px solid var(--line);
   background:var(--surface);
@@ -224,7 +283,9 @@ select.select{
   font-size:.84rem;
   font-weight:600;
   cursor:pointer;
+  transition:border-color .15s ease,background-color .15s ease;
 }
+select.select:hover{border-color:var(--muted)}
 
 .preset-bar{
   flex-shrink:0;
@@ -234,6 +295,7 @@ select.select{
   gap:10px;
   flex-wrap:wrap;
   margin-top:14px;
+  animation:fadeSlideUp .4s cubic-bezier(.22,1,.36,1) .05s both;
 }
 .preset-tabs{
   display:flex;
@@ -250,13 +312,20 @@ select.select{
   font-weight:600;
   cursor:pointer;
   color:var(--muted);
+  transition:all .16s cubic-bezier(.22,1,.36,1);
 }
-.preset-pill:hover{color:var(--text);background:var(--surface-2)}
+.preset-pill:hover{
+  color:var(--text);
+  background:var(--surface-2);
+  transform:translateY(-1px);
+}
+.preset-pill:active{transform:scale(.96)}
 .preset-pill.active{
   background:var(--accent);
   border-color:var(--accent);
   color:var(--accent-text);
   font-weight:700;
+  box-shadow:0 3px 10px rgba(246,200,21,.28);
 }
 .dropdown{position:relative}
 .dropdown-menu{
@@ -272,7 +341,10 @@ select.select{
   z-index:40;
   display:none;
 }
-.dropdown-menu.open{display:block}
+.dropdown-menu.open{
+  display:block;
+  animation:popoverIn .16s ease both;
+}
 .dropdown-item{
   width:100%;
   text-align:left;
@@ -283,6 +355,7 @@ select.select{
   font-size:.84rem;
   cursor:pointer;
   display:flex;justify-content:space-between;align-items:center;
+  transition:background-color .12s ease;
 }
 .dropdown-item:hover{background:var(--surface-2)}
 .dropdown-item.active{color:var(--amber-text);font-weight:700}
@@ -293,7 +366,9 @@ select.select{
 .switch-wrap{
   display:inline-flex;align-items:center;gap:6px;
   font-size:.83rem;font-weight:600;color:var(--muted);cursor:pointer;user-select:none;
+  transition:color .15s ease;
 }
+.switch-wrap:hover{color:var(--text)}
 .switch-wrap input{accent-color:var(--accent);width:15px;height:15px;cursor:pointer}
 
 .doc-tabs-bar{
@@ -304,6 +379,7 @@ select.select{
   margin-top:14px;
   overflow-x:auto;
   padding-bottom:2px;
+  animation:fadeSlideUp .42s cubic-bezier(.22,1,.36,1) .09s both;
 }
 .doc-tab{
   display:inline-flex;
@@ -319,7 +395,9 @@ select.select{
   color:var(--muted);
   cursor:pointer;
   white-space:nowrap;
+  transition:background-color .15s ease,color .15s ease,border-color .15s ease,transform .12s ease;
 }
+.doc-tab:hover{color:var(--text);transform:translateY(-1px)}
 .doc-tab.active{
   background:var(--surface);
   color:var(--text);
@@ -328,6 +406,7 @@ select.select{
 .doc-tab .close-tab{
   border:0;background:transparent;padding:0 3px;border-radius:4px;
   color:var(--muted);cursor:pointer;font-size:.9rem;line-height:1;
+  transition:background-color .12s ease,color .12s ease;
 }
 .doc-tab .close-tab:hover{background:var(--line);color:var(--text)}
 
@@ -343,7 +422,10 @@ select.select{
   border-radius:10px;
   margin-top:10px;
 }
-.find-bar.open{display:flex}
+.find-bar.open{
+  display:flex;
+  animation:popoverIn .18s ease both;
+}
 .find-bar input[type="text"]{
   flex:1 1 160px;
   min-width:120px;
@@ -365,6 +447,7 @@ select.select{
   flex:1 1 0;
   min-height:260px;
   align-items:stretch;
+  animation:fadeSlideUp .45s cubic-bezier(.22,1,.36,1) .13s both;
 }
 @media(max-width:780px){
   .editor-grid{
@@ -383,6 +466,14 @@ select.select{
   min-height:0;
   height:100%;
   box-shadow:0 2px 10px rgba(0,0,0,.03);
+  transition:border-color .2s ease,box-shadow .2s ease,background-color .25s ease;
+}
+.pane:focus-within{
+  border-color:var(--accent);
+  box-shadow:0 0 0 3px rgba(246,200,21,.20), var(--shadow);
+}
+.pane.flash-pulse{
+  animation:sanitizeFlash .45s ease;
 }
 .pane-header{
   flex-shrink:0;
@@ -472,6 +563,7 @@ textarea.editor-input::-webkit-scrollbar-thumb:hover,
 }
 
 mark.sanitized{
+  display:inline-block;
   background:var(--amber-bg);
   color:var(--amber-text);
   border-bottom:2px solid var(--amber-border);
@@ -479,9 +571,13 @@ mark.sanitized{
   padding:0 3px;
   cursor:pointer;
   font-weight:600;
-  transition:filter .1s;
+  transition:transform .14s ease,filter .14s ease,box-shadow .14s ease;
 }
-mark.sanitized:hover{filter:brightness(.95)}
+mark.sanitized:hover{
+  filter:brightness(.97);
+  transform:translateY(-1px);
+  box-shadow:0 2px 6px rgba(202,154,4,.28);
+}
 span.restored-seg{
   background:var(--restored-bg);
   color:var(--restored-text);
@@ -489,7 +585,10 @@ span.restored-seg{
   border-radius:4px;
   padding:0 2px;
   cursor:pointer;
+  transition:filter .14s ease;
 }
+span.restored-seg:hover{filter:brightness(.95)}
+
 .floating-restore{
   position:fixed;
   z-index:60;
@@ -503,7 +602,10 @@ span.restored-seg{
   box-shadow:var(--shadow);
   font-size:.78rem;
 }
-.floating-restore.show{display:flex}
+.floating-restore.show{
+  display:flex;
+  animation:popoverIn .14s ease both;
+}
 
 .matches-strip{
   flex-shrink:0;
@@ -519,6 +621,7 @@ span.restored-seg{
   font-size:.82rem;
   max-height:92px;
   overflow-y:auto;
+  animation:fadeSlideUp .48s cubic-bezier(.22,1,.36,1) .16s both;
 }
 .match-chip{
   display:inline-flex;align-items:center;gap:5px;
@@ -529,17 +632,23 @@ span.restored-seg{
   padding:2px 9px;
   font-size:.77rem;
   font-weight:600;
+  transition:transform .14s ease;
 }
+.match-chip:hover{transform:translateY(-1px)}
 
 .modal-backdrop{
   position:fixed;inset:0;z-index:80;
   background:rgba(0,0,0,.5);
+  backdrop-filter:blur(2px);
   display:none;
   align-items:center;
   justify-content:center;
   padding:16px;
 }
 .modal-backdrop.open{display:flex}
+.modal-backdrop.open .modal{
+  animation:modalPop .2s cubic-bezier(.22,1,.36,1) both;
+}
 .modal{
   width:100%;
   max-width:780px;
@@ -599,7 +708,9 @@ tr:last-child td{border-bottom:0}
   display:flex;
   flex-direction:column;
   gap:6px;
+  transition:border-color .15s ease,transform .15s ease;
 }
+.history-item:hover{border-color:var(--muted);transform:translateY(-1px)}
 .history-meta{
   display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;
   font-size:.77rem;color:var(--muted);
@@ -621,10 +732,19 @@ footer{
   text-align:center;
   font-size:.85rem;
   color:var(--muted);
+  animation:fadeSlideUp .5s cubic-bezier(.22,1,.36,1) .19s both;
 }
 footer .creator{
   color:var(--text);
   font-weight:700;
+}
+
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{
+    animation-duration:.01ms !important;
+    animation-iteration-count:1 !important;
+    transition-duration:.01ms !important;
+  }
 }
 </style>
 </head>
@@ -725,7 +845,7 @@ footer .creator{
       </div>
     </section>
 
-    <section class="pane">
+    <section class="pane" id="outputPane">
       <div class="pane-header">
         <div class="pane-title">
           <span>Sanitized Output</span>
@@ -1088,6 +1208,7 @@ footer .creator{
 
   const inp = document.getElementById("inp");
   const out = document.getElementById("out");
+  const outputPane = document.getElementById("outputPane");
   const presetTabsEl = document.getElementById("presetTabs");
   const docTabsBar = document.getElementById("docTabsBar");
   const quickRemoveHashStar = document.getElementById("quickRemoveHashStar");
@@ -1161,6 +1282,12 @@ footer .creator{
 
   const activePreset = () => presets.find(p => p.id === appState.activePresetId) || presets[0];
   const activeTab = () => tabs.find(t => t.id === appState.activeTabId) || tabs[0];
+
+  function flashOutputPane() {
+    outputPane.classList.remove("flash-pulse");
+    void outputPane.offsetWidth;
+    outputPane.classList.add("flash-pulse");
+  }
 
   function saveAll() {
     setStore(KEYS.presets, presets);
@@ -1384,12 +1511,13 @@ footer .creator{
       entries.map(([label, cnt]) => `<span class="match-chip">${escHtml(label)}${cnt > 1 ? ` ×${cnt}` : ""}</span>`).join("");
   }
 
-  function runSanitize({ recordHistory = false } = {}) {
+  function runSanitize({ recordHistory = false, flash = false } = {}) {
     pendingManual = false;
     const raw = inp.value;
     const preset = activePreset();
     segments = computeSegments(raw, preset);
     renderOutput();
+    if (flash && raw.trim()) flashOutputPane();
     if (recordHistory && raw.trim()) {
       addHistory(raw, getPlainOutput(), preset.name);
     }
@@ -1483,7 +1611,7 @@ footer .creator{
       saveAll();
       renderPresetTabs();
       syncQuickToggles();
-      if (appState.autoMode) runSanitize();
+      if (appState.autoMode) runSanitize({ flash: true });
       else { pendingManual = true; renderOutput(); }
     }
   });
@@ -1595,15 +1723,15 @@ footer .creator{
       ? "Live mode active — edits update output instantly"
       : "Manual mode — press Ctrl + Enter or click Sanitize";
     saveAll();
-    if (appState.autoMode) runSanitize();
+    if (appState.autoMode) runSanitize({ flash: true });
   });
 
-  sanitizeBtn.addEventListener("click", () => runSanitize({ recordHistory: true }));
+  sanitizeBtn.addEventListener("click", () => runSanitize({ recordHistory: true, flash: true }));
 
   document.addEventListener("keydown", e => {
     if ((e.ctrlKey || e.metaKey) && e.key === "Enter") {
       e.preventDefault();
-      runSanitize({ recordHistory: true });
+      runSanitize({ recordHistory: true, flash: true });
     }
   });
 
@@ -1635,7 +1763,7 @@ footer .creator{
     t.input = "### Hello **Client**! 😀🔥 Please   send your   **PayPal**   emails, calls,   or *WhatsApp*   numbers. 🚀 No bitcoin or cryptocurrency pays!\n\n\n* Leave Facebook reviews   and feedback! ❤️  #order";
     inp.value = t.input;
     saveAll();
-    runSanitize();
+    runSanitize({ flash: true });
   };
 
   pasteBtn.onclick = async () => {
@@ -1647,7 +1775,7 @@ footer .creator{
       t.input = clip;
       inp.value = clip;
       saveAll();
-      if (appState.autoMode) runSanitize();
+      if (appState.autoMode) runSanitize({ flash: true });
       else { pendingManual = true; renderOutput(); }
       pasteBtn.textContent = "Pasted";
     } catch {
@@ -1665,7 +1793,7 @@ footer .creator{
     t.input = plain;
     inp.value = plain;
     saveAll();
-    runSanitize();
+    runSanitize({ flash: true });
   };
 
   async function copyText(str, btn) {
@@ -1781,7 +1909,7 @@ footer .creator{
     inp.value = next;
     saveAll();
     updateFindMatches();
-    if (appState.autoMode) runSanitize();
+    if (appState.autoMode) runSanitize({ flash: true });
     else { pendingManual = true; renderOutput(); }
   };
 
@@ -2040,7 +2168,7 @@ footer .creator{
         inp.value = h.input;
         historyModal.classList.remove("open");
         saveAll();
-        runSanitize();
+        runSanitize({ flash: true });
       }
     } else if (dBtn) {
       historyList = historyList.filter(x => x.id !== dBtn.dataset.hdel);
