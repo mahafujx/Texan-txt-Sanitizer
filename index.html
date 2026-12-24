@@ -26,6 +26,10 @@
   --danger:#dc2626;
   --ok:#059669;
   --shadow:0 8px 24px rgba(17,21,29,.08);
+  --shine-a:rgba(246,200,21,.28);
+  --shine-b:rgba(251,191,36,.20);
+  --shine-beam:rgba(246,200,21,.34);
+  --shine-core:rgba(255,232,120,.48);
   color-scheme:light;
 }
 :root[data-theme="texan-dark"]{
@@ -46,6 +50,10 @@
   --danger:#f87171;
   --ok:#34d399;
   --shadow:0 10px 28px rgba(0,0,0,.45);
+  --shine-a:rgba(246,200,21,.22);
+  --shine-b:rgba(56,189,248,.14);
+  --shine-beam:rgba(246,200,21,.24);
+  --shine-core:rgba(253,224,71,.34);
   color-scheme:dark;
 }
 :root[data-theme="light"]{
@@ -53,7 +61,10 @@
   --accent:#d97706;--accent-hover:#b45309;--accent-text:#ffffff;
   --amber-bg:rgba(245,158,11,.22);--amber-text:#92400e;--amber-border:rgba(217,119,6,.45);
   --restored-bg:rgba(16,185,129,.14);--restored-text:#065f46;--danger:#dc2626;--ok:#059669;
-  --shadow:0 8px 24px rgba(0,0,0,.08);color-scheme:light;
+  --shadow:0 8px 24px rgba(0,0,0,.08);
+  --shine-a:rgba(217,119,6,.20);--shine-b:rgba(245,158,11,.16);
+  --shine-beam:rgba(217,119,6,.24);--shine-core:rgba(251,191,36,.36);
+  color-scheme:light;
 }
 @media (prefers-color-scheme:dark){
   :root[data-theme="auto"]{
@@ -61,7 +72,10 @@
     --accent:#f6c815;--accent-hover:#ffd538;--accent-text:#0e131d;
     --amber-bg:rgba(246,200,21,.22);--amber-text:#fde047;--amber-border:rgba(246,200,21,.55);
     --restored-bg:rgba(52,211,153,.16);--restored-text:#6ee7b7;--danger:#f87171;--ok:#34d399;
-    --shadow:0 10px 28px rgba(0,0,0,.45);color-scheme:dark;
+    --shadow:0 10px 28px rgba(0,0,0,.45);
+    --shine-a:rgba(246,200,21,.22);--shine-b:rgba(56,189,248,.14);
+    --shine-beam:rgba(246,200,21,.24);--shine-core:rgba(253,224,71,.34);
+    color-scheme:dark;
   }
 }
 :root[data-theme="dark"]{
@@ -69,49 +83,71 @@
   --accent:#f59e0b;--accent-hover:#d97706;--accent-text:#18181b;
   --amber-bg:rgba(245,158,11,.2);--amber-text:#fcd34d;--amber-border:rgba(245,158,11,.45);
   --restored-bg:rgba(52,211,153,.16);--restored-text:#6ee7b7;--danger:#f87171;--ok:#34d399;
-  --shadow:0 10px 28px rgba(0,0,0,.4);color-scheme:dark;
+  --shadow:0 10px 28px rgba(0,0,0,.4);
+  --shine-a:rgba(245,158,11,.20);--shine-b:rgba(251,146,60,.14);
+  --shine-beam:rgba(245,158,11,.22);--shine-core:rgba(252,211,77,.32);
+  color-scheme:dark;
 }
 :root[data-theme="cupcake"]{
   --bg:#faf7f5;--surface:#ffffff;--surface-2:#efeae6;--text:#291334;--muted:#74637c;--line:#e2d8d1;
   --accent:#65c3c8;--accent-hover:#4baeb4;--accent-text:#102a2c;
   --amber-bg:rgba(238,175,58,.26);--amber-text:#784b00;--amber-border:rgba(238,175,58,.5);
+  --shine-a:rgba(101,195,200,.28);--shine-b:rgba(239,159,188,.24);
+  --shine-beam:rgba(101,195,200,.30);--shine-core:rgba(239,159,188,.36);
 }
 :root[data-theme="emerald"]{
   --bg:#f2fbf6;--surface:#ffffff;--surface-2:#e6f6ec;--text:#1b3328;--muted:#527564;--line:#cbe6d6;
   --accent:#10b981;--accent-hover:#059669;--accent-text:#ffffff;
   --amber-bg:rgba(245,158,11,.22);--amber-text:#92400e;--amber-border:rgba(217,119,6,.45);
+  --shine-a:rgba(16,185,129,.24);--shine-b:rgba(52,211,153,.20);
+  --shine-beam:rgba(16,185,129,.28);--shine-core:rgba(110,231,183,.38);
 }
 :root[data-theme="dracula"]{
   --bg:#21222c;--surface:#282a36;--surface-2:#343746;--text:#f8f8f2;--muted:#a4b1cd;--line:#44475a;
   --accent:#ffb86c;--accent-hover:#ffa347;--accent-text:#21222c;
   --amber-bg:rgba(255,184,108,.22);--amber-text:#ffb86c;--amber-border:rgba(255,184,108,.5);
   --restored-bg:rgba(80,250,123,.15);--restored-text:#50fa7b;--danger:#ff5555;--ok:#50fa7b;
-  --shadow:0 10px 28px rgba(0,0,0,.45);color-scheme:dark;
+  --shadow:0 10px 28px rgba(0,0,0,.45);
+  --shine-a:rgba(189,147,249,.24);--shine-b:rgba(255,121,198,.20);
+  --shine-beam:rgba(255,184,108,.24);--shine-core:rgba(189,147,249,.34);
+  color-scheme:dark;
 }
 :root[data-theme="synthwave"]{
   --bg:#1a103d;--surface:#241654;--surface-2:#301e6b;--text:#f9f7fd;--muted:#b9aee0;--line:#47318f;
   --accent:#f472b6;--accent-hover:#ec4899;--accent-text:#1a103d;
   --amber-bg:rgba(250,204,21,.22);--amber-text:#fde047;--amber-border:rgba(250,204,21,.5);
   --restored-bg:rgba(56,189,248,.18);--restored-text:#7dd3fc;--danger:#fb7185;--ok:#34d399;
-  --shadow:0 10px 30px rgba(0,0,0,.5);color-scheme:dark;
+  --shadow:0 10px 30px rgba(0,0,0,.5);
+  --shine-a:rgba(244,114,182,.26);--shine-b:rgba(56,189,248,.22);
+  --shine-beam:rgba(244,114,182,.28);--shine-core:rgba(56,189,248,.36);
+  color-scheme:dark;
 }
 :root[data-theme="forest"]{
   --bg:#131712;--surface:#1b211a;--surface-2:#242c22;--text:#e6ece4;--muted:#9aa996;--line:#323d2f;
   --accent:#1eb854;--accent-hover:#179c46;--accent-text:#0b190f;
   --amber-bg:rgba(234,179,8,.22);--amber-text:#fde047;--amber-border:rgba(234,179,8,.45);
-  --danger:#f87171;--ok:#4ade80;--shadow:0 10px 28px rgba(0,0,0,.45);color-scheme:dark;
+  --danger:#f87171;--ok:#4ade80;--shadow:0 10px 28px rgba(0,0,0,.45);
+  --shine-a:rgba(30,184,84,.22);--shine-b:rgba(74,222,128,.16);
+  --shine-beam:rgba(30,184,84,.24);--shine-core:rgba(74,222,128,.32);
+  color-scheme:dark;
 }
 :root[data-theme="coffee"]{
   --bg:#20161f;--surface:#2a1d28;--surface-2:#362734;--text:#e8dcd3;--muted:#b49ea9;--line:#493546;
   --accent:#db924b;--accent-hover:#c87e37;--accent-text:#1f141d;
   --amber-bg:rgba(219,146,75,.22);--amber-text:#f3be87;--amber-border:rgba(219,146,75,.5);
-  --danger:#f87171;--ok:#6ee7b7;--shadow:0 10px 28px rgba(0,0,0,.45);color-scheme:dark;
+  --danger:#f87171;--ok:#6ee7b7;--shadow:0 10px 28px rgba(0,0,0,.45);
+  --shine-a:rgba(219,146,75,.24);--shine-b:rgba(180,130,90,.18);
+  --shine-beam:rgba(219,146,75,.25);--shine-core:rgba(243,190,135,.34);
+  color-scheme:dark;
 }
 :root[data-theme="sunset"]{
   --bg:#121c22;--surface:#19262e;--surface-2:#22333d;--text:#edf3f6;--muted:#9fb2bd;--line:#304652;
   --accent:#ff865b;--accent-hover:#f56e3f;--accent-text:#141e24;
   --amber-bg:rgba(255,134,91,.22);--amber-text:#ffb599;--amber-border:rgba(255,134,91,.5);
-  --danger:#fb7185;--ok:#4ade80;--shadow:0 10px 28px rgba(0,0,0,.45);color-scheme:dark;
+  --danger:#fb7185;--ok:#4ade80;--shadow:0 10px 28px rgba(0,0,0,.45);
+  --shine-a:rgba(255,134,91,.24);--shine-b:rgba(244,114,182,.18);
+  --shine-beam:rgba(255,134,91,.26);--shine-core:rgba(253,186,116,.34);
+  color-scheme:dark;
 }
 
 @keyframes bgAuraFloat{
@@ -138,13 +174,13 @@
   to{opacity:1;transform:translateY(0) scale(1)}
 }
 @keyframes sanitizeFlash{
-  0%{box-shadow:0 0 0 0 rgba(246,200,21,.45)}
-  50%{box-shadow:0 0 0 5px rgba(246,200,21,.22)}
+  0%{box-shadow:0 0 0 0 var(--shine-beam)}
+  50%{box-shadow:0 0 0 5px var(--shine-a)}
   100%{box-shadow:0 2px 10px rgba(0,0,0,.03)}
 }
 @keyframes copyPop{
   0%{transform:scale(1)}
-  40%{transform:scale(1.06)}
+  40%{transform:scale(1.08)}
   100%{transform:scale(1)}
 }
 
@@ -166,9 +202,10 @@ body::before{
   z-index:0;
   pointer-events:none;
   background:
-    radial-gradient(circle at 12% 16%, color-mix(in srgb, var(--accent) 22%, transparent) 0%, transparent 42%),
-    radial-gradient(circle at 88% 84%, color-mix(in srgb, var(--accent) 18%, transparent) 0%, transparent 46%);
+    radial-gradient(circle at 12% 16%, var(--shine-a) 0%, transparent 44%),
+    radial-gradient(circle at 88% 84%, var(--shine-b) 0%, transparent 48%);
   animation:bgAuraFloat 12s ease-in-out infinite;
+  transition:background .35s ease;
 }
 body::after{
   content:"";
@@ -182,9 +219,9 @@ body::after{
   background:linear-gradient(
     90deg,
     transparent 0%,
-    color-mix(in srgb, var(--accent) 10%, transparent) 32%,
-    color-mix(in srgb, var(--accent) 30%, rgba(255,255,255,.40)) 50%,
-    color-mix(in srgb, var(--accent) 10%, transparent) 68%,
+    var(--shine-b) 28%,
+    var(--shine-core) 50%,
+    var(--shine-beam) 72%,
     transparent 100%
   );
   animation:bgShineSweep 7.5s ease-in-out infinite;
@@ -247,7 +284,7 @@ button,input,select,textarea{font:inherit;color:inherit}
 }
 .texan-logo-badge:hover{
   transform:translateY(-2px);
-  box-shadow:0 6px 18px rgba(246,200,21,.32);
+  box-shadow:0 6px 18px var(--shine-a);
 }
 .texan-logo-badge svg{
   display:block;
@@ -270,67 +307,137 @@ button,input,select,textarea{font:inherit;color:inherit}
 }
 
 .btn{
-  border:1px solid var(--line);
-  background:var(--surface);
-  color:var(--text);
-  padding:7px 12px;
-  border-radius:8px;
-  font-size:.85rem;
-  font-weight:600;
-  cursor:pointer;
-  display:inline-flex;align-items:center;gap:6px;
-  transition:background .15s ease,border-color .15s ease,transform .12s cubic-bezier(.22,1,.36,1),box-shadow .15s ease;
-}
-.btn:hover:not(:disabled){
-  background:var(--surface-2);
-  border-color:var(--muted);
-  transform:translateY(-1px);
-  box-shadow:0 3px 10px rgba(0,0,0,.06);
-}
-.btn:active:not(:disabled){transform:translateY(0) scale(.97)}
-.btn:disabled{opacity:.45;cursor:not-allowed;transform:none}
-.btn-primary{
   position:relative;
   overflow:hidden;
-  background:var(--accent);border-color:var(--accent);color:var(--accent-text);
-  font-weight:700;
+  border:1px solid var(--line);
+  background:var(--surface);
+  background:linear-gradient(180deg, var(--surface) 0%, var(--surface-2) 100%);
+  color:var(--text);
+  padding:7px 13px;
+  border-radius:9px;
+  font-size:.84rem;
+  font-weight:600;
+  cursor:pointer;
+  display:inline-flex;align-items:center;justify-content:center;gap:6px;
+  box-shadow:0 1px 3px rgba(0,0,0,.05), inset 0 1px 0 rgba(255,255,255,.35);
+  transition:
+    background .2s ease,
+    border-color .2s ease,
+    color .2s ease,
+    transform .18s cubic-bezier(.22,1,.36,1),
+    box-shadow .2s ease;
 }
-.btn-primary::after{
+.btn::after{
   content:"";
   position:absolute;
   top:0;
-  left:-120%;
-  width:60%;
+  left:-130%;
+  width:55%;
   height:100%;
-  background:linear-gradient(120deg,transparent,rgba(255,255,255,.38),transparent);
-  transform:skewX(-20deg);
-  transition:left .45s ease;
+  background:linear-gradient(120deg,transparent,var(--shine-core),transparent);
+  transform:skewX(-22deg);
+  transition:left .5s ease;
   pointer-events:none;
+  opacity:.75;
 }
-.btn-primary:hover:not(:disabled)::after{left:140%}
-.btn-primary:hover:not(:disabled){
-  background:var(--accent-hover);
+.btn:hover:not(:disabled)::after{
+  left:150%;
+}
+.btn .btn-ico{
+  width:14px;
+  height:14px;
+  flex-shrink:0;
+  transition:transform .22s cubic-bezier(.22,1,.36,1);
+}
+.btn:hover:not(:disabled){
+  background:var(--surface);
+  border-color:var(--accent);
+  transform:translateY(-2px);
+  box-shadow:0 5px 14px var(--shine-a), 0 2px 5px rgba(0,0,0,.06);
+}
+.btn:hover:not(:disabled) .btn-ico{
+  transform:scale(1.14);
+}
+.btn-undo:hover:not(:disabled) .btn-ico{
+  transform:rotate(-24deg) scale(1.12);
+}
+.btn-reinput:hover:not(:disabled) .btn-ico{
+  transform:translateX(-2px) scale(1.12);
+}
+.btn-sample:hover:not(:disabled) .btn-ico{
+  transform:rotate(14deg) scale(1.16);
+}
+.btn-clear:hover:not(:disabled){
+  border-color:var(--danger);
+  color:var(--danger);
+  background:rgba(220,38,38,.08);
+  box-shadow:0 5px 14px rgba(220,38,38,.18);
+}
+.btn:active:not(:disabled){
+  transform:translateY(0) scale(.95);
+  box-shadow:0 1px 2px rgba(0,0,0,.06);
+}
+.btn:disabled{
+  opacity:.48;
+  filter:grayscale(.25);
+  cursor:not-allowed;
+  transform:none;
+  box-shadow:none;
+}
+.btn-primary{
+  background:var(--accent);
+  background:linear-gradient(135deg, var(--accent) 0%, var(--accent-hover) 100%);
   border-color:var(--accent-hover);
-  box-shadow:0 4px 14px rgba(246,200,21,.35);
+  color:var(--accent-text);
+  font-weight:700;
+  box-shadow:0 2px 8px var(--shine-a), inset 0 1px 0 rgba(255,255,255,.3);
 }
-.btn-sm{padding:4px 9px;font-size:.77rem;border-radius:6px}
+.btn-primary::after{
+  background:linear-gradient(120deg,transparent,rgba(255,255,255,.45),transparent);
+  opacity:1;
+}
+.btn-primary:hover:not(:disabled){
+  background:linear-gradient(135deg, var(--accent-hover) 0%, var(--accent) 100%);
+  border-color:var(--accent);
+  box-shadow:0 6px 18px var(--shine-a), 0 2px 6px rgba(0,0,0,.1);
+}
+.btn-sm{
+  padding:5px 10px;
+  font-size:.77rem;
+  border-radius:8px;
+  gap:5px;
+}
+.btn-sm .btn-ico{
+  width:13px;
+  height:13px;
+}
 .btn-danger{color:var(--danger)}
+.btn-danger:hover:not(:disabled){
+  border-color:var(--danger);
+  background:rgba(220,38,38,.08);
+  box-shadow:0 4px 12px rgba(220,38,38,.16);
+}
 .btn-ok{
   color:var(--ok) !important;
   border-color:var(--ok) !important;
-  animation:copyPop .28s ease;
+  background:var(--restored-bg) !important;
+  animation:copyPop .3s ease;
 }
+
 select.select{
   border:1px solid var(--line);
   background:var(--surface);
   padding:7px 10px;
-  border-radius:8px;
+  border-radius:9px;
   font-size:.84rem;
   font-weight:600;
   cursor:pointer;
-  transition:border-color .15s ease,background-color .15s ease;
+  transition:border-color .15s ease,background-color .15s ease,box-shadow .15s ease;
 }
-select.select:hover{border-color:var(--muted)}
+select.select:hover{
+  border-color:var(--accent);
+  box-shadow:0 3px 10px var(--shine-a);
+}
 
 .preset-bar{
   flex-shrink:0;
@@ -351,26 +458,28 @@ select.select:hover{border-color:var(--muted)}
 .preset-pill{
   border:1px solid var(--line);
   background:var(--surface);
-  padding:6px 12px;
+  padding:6px 13px;
   border-radius:999px;
   font-size:.83rem;
   font-weight:600;
   cursor:pointer;
   color:var(--muted);
-  transition:all .16s cubic-bezier(.22,1,.36,1);
+  transition:all .18s cubic-bezier(.22,1,.36,1);
 }
 .preset-pill:hover{
   color:var(--text);
   background:var(--surface-2);
+  border-color:var(--accent);
   transform:translateY(-1px);
+  box-shadow:0 3px 10px var(--shine-a);
 }
-.preset-pill:active{transform:scale(.96)}
+.preset-pill:active{transform:scale(.95)}
 .preset-pill.active{
   background:var(--accent);
   border-color:var(--accent);
   color:var(--accent-text);
   font-weight:700;
-  box-shadow:0 3px 10px rgba(246,200,21,.28);
+  box-shadow:0 3px 12px var(--shine-a);
 }
 .dropdown{position:relative}
 .dropdown-menu{
@@ -430,7 +539,7 @@ select.select:hover{border-color:var(--muted)}
   display:inline-flex;
   align-items:center;
   gap:7px;
-  padding:6px 11px;
+  padding:6px 12px;
   border:1px solid var(--line);
   border-bottom:2px solid transparent;
   background:var(--surface-2);
@@ -440,7 +549,7 @@ select.select:hover{border-color:var(--muted)}
   color:var(--muted);
   cursor:pointer;
   white-space:nowrap;
-  transition:background-color .15s ease,color .15s ease,border-color .15s ease,transform .12s ease;
+  transition:background-color .15s ease,color .15s ease,border-color .15s ease,transform .14s ease;
 }
 .doc-tab:hover{color:var(--text);transform:translateY(-1px)}
 .doc-tab.active{
@@ -503,7 +612,7 @@ select.select:hover{border-color:var(--muted)}
 }
 .pane{
   background:var(--surface);
-  background:color-mix(in srgb, var(--surface) 93%, transparent);
+  background:color-mix(in srgb, var(--surface) 92%, transparent);
   backdrop-filter:blur(8px);
   border:1px solid var(--line);
   border-radius:12px;
@@ -517,7 +626,7 @@ select.select:hover{border-color:var(--muted)}
 }
 .pane:focus-within{
   border-color:var(--accent);
-  box-shadow:0 0 0 3px rgba(246,200,21,.20), var(--shadow);
+  box-shadow:0 0 0 3px var(--shine-a), var(--shadow);
 }
 .pane.flash-pulse{
   animation:sanitizeFlash .45s ease;
@@ -623,7 +732,7 @@ mark.sanitized{
 mark.sanitized:hover{
   filter:brightness(.97);
   transform:translateY(-1px);
-  box-shadow:0 2px 6px rgba(202,154,4,.28);
+  box-shadow:0 2px 6px var(--shine-a);
 }
 span.restored-seg{
   background:var(--restored-bg);
@@ -820,9 +929,18 @@ footer .creator{
       </div>
     </div>
     <div class="nav-actions">
-      <button type="button" class="btn" id="findToggleBtn">Find &amp; Replace</button>
-      <button type="button" class="btn" id="historyBtn">History (<span id="historyCount">0</span>)</button>
-      <button type="button" class="btn" id="settingsBtn">Presets &amp; Rules</button>
+      <button type="button" class="btn" id="findToggleBtn">
+        <svg class="btn-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+        <span>Find &amp; Replace</span>
+      </button>
+      <button type="button" class="btn" id="historyBtn">
+        <svg class="btn-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/><path d="M12 7v5l4 2"/></svg>
+        <span>History (<span id="historyCount">0</span>)</span>
+      </button>
+      <button type="button" class="btn" id="settingsBtn">
+        <svg class="btn-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="4" x2="20" y1="21" y2="21"/><line x1="4" x2="20" y1="14" y2="14"/><line x1="4" x2="20" y1="7" y2="7"/><circle cx="9" cy="7" r="2"/><circle cx="15" cy="14" r="2"/><circle cx="9" cy="21" r="2"/></svg>
+        <span>Presets &amp; Rules</span>
+      </button>
       <select class="select" id="themeSelect" aria-label="Theme">
         <option value="texan">Theme: Texan (Yellow &amp; White)</option>
         <option value="texan-dark">Texan Dark (Yellow &amp; Navy)</option>
@@ -859,7 +977,10 @@ footer .creator{
         <input type="checkbox" id="autoModeToggle" checked>
         Auto-Sanitize
       </label>
-      <button type="button" class="btn btn-primary" id="sanitizeBtn" title="Shortcut: Ctrl + Enter">Sanitize</button>
+      <button type="button" class="btn btn-primary btn-sample" id="sanitizeBtn" title="Shortcut: Ctrl + Enter">
+        <svg class="btn-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m12 3-1.9 5.8a2 2 0 0 1-1.3 1.3L3 12l5.8 1.9a2 2 0 0 1 1.3 1.3L12 21l1.9-5.8a2 2 0 0 1 1.3-1.3L21 12l-5.8-1.9a2 2 0 0 1-1.3-1.3Z"/></svg>
+        <span class="btn-label">Sanitize</span>
+      </button>
     </div>
   </div>
 
@@ -881,10 +1002,22 @@ footer .creator{
           <span id="inputStats" style="font-weight:500;text-transform:none">0 words · 0 chars</span>
         </div>
         <div class="pane-tools">
-          <button type="button" class="btn btn-sm" id="pasteBtn">Paste</button>
-          <button type="button" class="btn btn-sm" id="undoBtn" disabled>Undo</button>
-          <button type="button" class="btn btn-sm" id="sampleBtn">Sample</button>
-          <button type="button" class="btn btn-sm" id="clearBtn">Clear</button>
+          <button type="button" class="btn btn-sm" id="pasteBtn">
+            <svg class="btn-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="8" height="4" x="8" y="2" rx="1"/><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/></svg>
+            <span class="btn-label">Paste</span>
+          </button>
+          <button type="button" class="btn btn-sm btn-undo" id="undoBtn" disabled>
+            <svg class="btn-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7v6h6"/><path d="M21 17a9 9 0 0 0-9-9 9 9 0 0 0-6 2.3L3 13"/></svg>
+            <span class="btn-label">Undo</span>
+          </button>
+          <button type="button" class="btn btn-sm btn-sample" id="sampleBtn">
+            <svg class="btn-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m21.64 3.64-1.28-1.28a1.21 1.21 0 0 0-1.72 0L2.36 18.64a1.21 1.21 0 0 0 0 1.72l1.28 1.28a1.2 1.2 0 0 0 1.72 0L21.64 5.36a1.2 1.2 0 0 0 0-1.72Z"/><path d="m14 7 3 3"/></svg>
+            <span class="btn-label">Sample</span>
+          </button>
+          <button type="button" class="btn btn-sm btn-clear" id="clearBtn">
+            <svg class="btn-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18"/><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/></svg>
+            <span class="btn-label">Clear</span>
+          </button>
         </div>
       </div>
       <textarea class="editor-input" id="inp" placeholder="Type or paste your message here... (#, *, emojis, and extra spaces will be cleaned automatically)"></textarea>
@@ -901,8 +1034,14 @@ footer .creator{
           <span id="changeStats" style="color:var(--amber-text);text-transform:none"></span>
         </div>
         <div class="pane-tools">
-          <button type="button" class="btn btn-sm" id="reinputBtn" disabled title="Send output back into input for another pass">Reinput ↵</button>
-          <button type="button" class="btn btn-sm btn-primary" id="copyBtn" disabled>Copy Text</button>
+          <button type="button" class="btn btn-sm btn-reinput" id="reinputBtn" disabled title="Send output back into input for another pass">
+            <svg class="btn-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 14 4 9 9 4"/><path d="M20 20v-7a4 4 0 0 0-4-4H4"/></svg>
+            <span class="btn-label">Reinput</span>
+          </button>
+          <button type="button" class="btn btn-sm btn-primary" id="copyBtn" disabled>
+            <svg class="btn-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect width="14" height="14" x="8" y="8" rx="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></svg>
+            <span class="btn-label">Copy Text</span>
+          </button>
         </div>
       </div>
       <div class="editor-output empty" id="out">Sanitized output will appear here...</div>
@@ -1816,7 +1955,8 @@ footer .creator{
   };
 
   pasteBtn.onclick = async () => {
-    const prevLabel = pasteBtn.textContent;
+    const lbl = pasteBtn.querySelector(".btn-label") || pasteBtn;
+    const prevLabel = lbl.textContent;
     try {
       const clip = await navigator.clipboard.readText();
       const t = activeTab();
@@ -1826,12 +1966,12 @@ footer .creator{
       saveAll();
       if (appState.autoMode) runSanitize({ flash: true });
       else { pendingManual = true; renderOutput(); }
-      pasteBtn.textContent = "Pasted";
+      lbl.textContent = "Pasted";
     } catch {
       inp.focus();
-      pasteBtn.textContent = "Use Ctrl+V";
+      lbl.textContent = "Use Ctrl+V";
     }
-    setTimeout(() => pasteBtn.textContent = prevLabel, 1300);
+    setTimeout(() => lbl.textContent = prevLabel, 1300);
   };
 
   reinputBtn.onclick = () => {
@@ -1860,11 +2000,12 @@ footer .creator{
       document.body.removeChild(ta);
     }
     if (ok && btn) {
-      const orig = btn.textContent;
-      btn.textContent = "Copied!";
+      const lbl = btn.querySelector(".btn-label") || btn;
+      const orig = lbl.textContent;
+      lbl.textContent = "Copied!";
       btn.classList.add("btn-ok");
       setTimeout(() => {
-        btn.textContent = orig;
+        lbl.textContent = orig;
         btn.classList.remove("btn-ok");
       }, 1400);
     }
