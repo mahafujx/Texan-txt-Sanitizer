@@ -2623,7 +2623,7 @@ footer .creator{
   syncQuickToggles();
   loadActiveTab();
 
-  // Gentle background snowfall + ground accumulation & interactive grabbable Snowman sweeper
+  // Gentle background snowfall + ground accumulation + interactive Snowman + occasional Polar Bear chase
   (() => {
     const canvas = document.getElementById("snowCanvas");
     const groundCanvas = document.getElementById("snowGroundCanvas");
@@ -2661,6 +2661,11 @@ footer .creator{
 
     const BONK_LINES = ["BONK!", "No touch!", "Let me sweep!", "Back off!"];
     const WARN_LINES = ["Hey!", "Stop!", "Whoa!"];
+    const PANIC_LINES = ["BEAR!!", "AAAH!!", "RUN!!", "HELP!!"];
+    const BEAR_LINES = ["GRRR!", "ROAR!", "RAWR!"];
+
+    let lastSweepHadBear = false;
+    let sweepsWithoutBear = 0;
 
     let snowman = {
       active: false,
@@ -2682,6 +2687,20 @@ footer .creator{
       whackTimer: 0,
       whackDir: 1,
       angryCooldown: 0,
+      speechText: "",
+      speechTimer: 0,
+      bearPlanned: false,
+      bearTriggerX: 0,
+      noticedBear: false,
+      panicking: false
+    };
+
+    let bear = {
+      active: false,
+      x: -70,
+      speed: 238,
+      runPhase: 0,
+      roarTimer: 0,
       speechText: "",
       speechTimer: 0
     };
@@ -2788,10 +2807,12 @@ footer .creator{
       const localX = clientX - gLeft;
       const localY = clientY - gTop;
 
-      snowman.disturb = Math.min(100, snowman.disturb + 28);
-      if (snowman.disturb >= 78 && snowman.whackTimer <= 0) {
-        triggerWhack(localX, localY);
-        return;
+      if (!snowman.panicking) {
+        snowman.disturb = Math.min(100, snowman.disturb + 28);
+        if (snowman.disturb >= 78 && snowman.whackTimer <= 0) {
+          triggerWhack(localX, localY);
+          return;
+        }
       }
 
       snowman.isDragging = true;
@@ -2803,7 +2824,7 @@ footer .creator{
       if (isTouch) {
         touchHoldUntil = performance.now() + 2600;
       }
-      if (snowman.disturb >= 40 && snowman.speechTimer <= 0) {
+      if (!snowman.panicking && snowman.disturb >= 40 && snowman.speechTimer <= 0) {
         setSpeech(WARN_LINES[Math.floor(Math.random() * WARN_LINES.length)], 1.0);
       }
     }
@@ -2962,7 +2983,7 @@ footer .creator{
       targetCtx.restore();
     }
 
-    function drawSpeechBubble(c, x, y, text, dark) {
+    function drawSpeechBubble(c, x, y, text, dark, accentStroke = null) {
       if (!text) return;
       c.save();
       c.font = "700 11px system-ui, -apple-system, sans-serif";
@@ -2973,7 +2994,7 @@ footer .creator{
       const by = Math.max(4, y - h);
 
       c.fillStyle = dark ? "#1e293b" : "#ffffff";
-      c.strokeStyle = dark ? "#f6c815" : "#0f172a";
+      c.strokeStyle = accentStroke || (dark ? "#f6c815" : "#0f172a");
       c.lineWidth = 1.4;
       roundRectPath(c, bx, by, w, h, 8);
       c.fill();
@@ -2992,7 +3013,7 @@ footer .creator{
       c.lineTo(tailX + 4, by + h);
       c.stroke();
 
-      c.fillStyle = dark ? "#fde047" : "#0f172a";
+      c.fillStyle = accentStroke === "#ef4444" ? (dark ? "#fca5a5" : "#dc2626") : (dark ? "#fde047" : "#0f172a");
       c.textAlign = "center";
       c.textBaseline = "middle";
       c.fillText(text, bx + w / 2, by + h / 2 + 0.5);
@@ -3033,10 +3054,202 @@ footer .creator{
       c.restore();
     }
 
+    function drawPolarBear(c, groundY, dark) {
+      const bounce = Math.abs(Math.sin(bear.runPhase)) * 3.4;
+      const tilt = Math.sin(bear.runPhase) * 0.085;
+      const strideA = Math.sin(bear.runPhase);
+      const strideB = Math.cos(bear.runPhase);
+      const strokeCol = dark ? "#94a3b8" : "#64748b";
+      const farFur = dark ? "#cbd5e1" : "#e2e8f0";
+      const nearFur = "#ffffff";
+      const isRoaring = bear.roarTimer > 0 || bear.speechTimer > 0;
+
+      // Ground shadow under bear
+      c.save();
+      c.fillStyle = dark ? "rgba(0,0,0,0.34)" : "rgba(15,23,42,0.14)";
+      c.beginPath();
+      c.ellipse(bear.x - 2, groundY - 1, 23, 3.6, 0, 0, Math.PI * 2);
+      c.fill();
+      c.restore();
+
+      c.save();
+      c.translate(bear.x, groundY - 1 - bounce);
+      c.rotate(tilt);
+
+      // Far-side hind leg
+      c.save();
+      c.translate(-14, -10);
+      c.rotate(-strideA * 0.55);
+      c.fillStyle = farFur;
+      c.strokeStyle = strokeCol;
+      c.lineWidth = 1.15;
+      roundRectPath(c, -4, -1, 7.5, 11.5, 3.5);
+      c.fill();
+      c.stroke();
+      c.restore();
+
+      // Far-side front leg
+      c.save();
+      c.translate(10, -10);
+      c.rotate(strideB * 0.55);
+      c.fillStyle = farFur;
+      c.strokeStyle = strokeCol;
+      c.lineWidth = 1.15;
+      roundRectPath(c, -3.5, -1, 7.2, 11.5, 3.4);
+      c.fill();
+      c.stroke();
+      c.restore();
+
+      // Cute round tail
+      c.fillStyle = nearFur;
+      c.strokeStyle = strokeCol;
+      c.lineWidth = 1.2;
+      c.beginPath();
+      c.arc(-23, -17.5 + strideA * 0.8, 3.6, 0, Math.PI * 2);
+      c.fill();
+      c.stroke();
+
+      // Main polar bear torso
+      c.fillStyle = nearFur;
+      c.strokeStyle = strokeCol;
+      c.lineWidth = 1.3;
+      c.beginPath();
+      c.ellipse(-3, -16, 20, 11.2, -0.05, 0, Math.PI * 2);
+      c.fill();
+      c.stroke();
+
+      // Far ear
+      c.fillStyle = farFur;
+      c.strokeStyle = strokeCol;
+      c.lineWidth = 1.15;
+      c.beginPath();
+      c.arc(19.5, -28.5, 3.2, 0, Math.PI * 2);
+      c.fill();
+      c.stroke();
+
+      // Neck + head leaning forward
+      c.fillStyle = nearFur;
+      c.strokeStyle = strokeCol;
+      c.lineWidth = 1.3;
+      c.beginPath();
+      c.ellipse(17.5, -20.5, 9.6, 8.2, 0.14, 0, Math.PI * 2);
+      c.fill();
+      c.stroke();
+
+      // Blend neck smoothly with torso
+      c.fillStyle = nearFur;
+      c.beginPath();
+      c.ellipse(11, -18.5, 6.5, 6.8, 0, 0, Math.PI * 2);
+      c.fill();
+
+      // Snout
+      c.fillStyle = nearFur;
+      c.strokeStyle = strokeCol;
+      c.lineWidth = 1.2;
+      c.beginPath();
+      c.ellipse(25.2, -19.2, 5.8, 4.1, 0.08, 0, Math.PI * 2);
+      c.fill();
+      c.stroke();
+
+      // Hide inner snout seam
+      c.fillStyle = nearFur;
+      c.beginPath();
+      c.arc(21.5, -19.8, 4, 0, Math.PI * 2);
+      c.fill();
+
+      // Roaring mouth
+      if (isRoaring) {
+        c.fillStyle = "#7f1d1d";
+        c.beginPath();
+        c.ellipse(25.8, -16.8, 3.9, 2.5, 0.12, 0, Math.PI * 2);
+        c.fill();
+
+        // Pink tongue
+        c.fillStyle = "#fb7185";
+        c.beginPath();
+        c.ellipse(25.6, -15.6, 2.1, 1.1, 0.1, 0, Math.PI * 2);
+        c.fill();
+
+        // Little sharp white fangs
+        c.fillStyle = "#ffffff";
+        c.beginPath();
+        c.moveTo(23.5, -18.1);
+        c.lineTo(24.4, -16.6);
+        c.lineTo(25.3, -18.1);
+        c.moveTo(27.0, -18.0);
+        c.lineTo(27.9, -16.5);
+        c.lineTo(28.6, -17.9);
+        c.fill();
+      }
+
+      // Big black nose
+      c.fillStyle = "#0f172a";
+      c.beginPath();
+      c.ellipse(30.0, -20.5, 2.3, 1.7, -0.15, 0, Math.PI * 2);
+      c.fill();
+
+      // Near ear + inner ear
+      c.fillStyle = nearFur;
+      c.strokeStyle = strokeCol;
+      c.lineWidth = 1.2;
+      c.beginPath();
+      c.arc(14.5, -28.6, 3.5, 0, Math.PI * 2);
+      c.fill();
+      c.stroke();
+      c.fillStyle = "#cbd5e1";
+      c.beginPath();
+      c.arc(14.7, -28.4, 1.6, 0, Math.PI * 2);
+      c.fill();
+
+      // Fierce eye + slanted brow
+      c.fillStyle = "#0f172a";
+      c.beginPath();
+      c.arc(20.8, -22.8, 1.45, 0, Math.PI * 2);
+      c.fill();
+      c.fillStyle = "#ffffff";
+      c.beginPath();
+      c.arc(21.2, -23.2, 0.45, 0, Math.PI * 2);
+      c.fill();
+
+      c.strokeStyle = "#0f172a";
+      c.lineWidth = 1.45;
+      c.lineCap = "round";
+      c.beginPath();
+      c.moveTo(18.6, -25.4);
+      c.lineTo(22.4, -24.1);
+      c.stroke();
+
+      // Near-side hind leg
+      c.save();
+      c.translate(-11.5, -10.5);
+      c.rotate(strideA * 0.62);
+      c.fillStyle = nearFur;
+      c.strokeStyle = strokeCol;
+      c.lineWidth = 1.25;
+      roundRectPath(c, -4.4, -1, 8.4, 12.2, 3.8);
+      c.fill();
+      c.stroke();
+      c.restore();
+
+      // Near-side front leg
+      c.save();
+      c.translate(11.5, -10.5);
+      c.rotate(-strideB * 0.62);
+      c.fillStyle = nearFur;
+      c.strokeStyle = strokeCol;
+      c.lineWidth = 1.25;
+      roundRectPath(c, -4, -1, 8.0, 12.2, 3.7);
+      c.fill();
+      c.stroke();
+      c.restore();
+
+      c.restore();
+    }
+
     function drawSnowGround(dt, dark, now) {
       gCtx.clearRect(0, 0, gWidth, gHeight);
 
-      if (!snowman.active) {
+      if (!snowman.active && !bear.active) {
         for (let i = 0; i < bins.length; i++) {
           const wave = 0.75 + 0.35 * Math.sin(i * 0.23) + 0.2 * Math.cos(i * 0.51);
           bins[i] = Math.min(MAX_SNOW_H, bins[i] + dt * 1.45 * wave);
@@ -3055,10 +3268,21 @@ footer .creator{
       prevPointerX = pointerClientX;
       prevPointerY = pointerClientY;
 
-      if (!snowman.active && bins.length) {
+      if (!snowman.active && !bear.active && bins.length) {
         let sum = 0;
         for (let i = 0; i < bins.length; i++) sum += bins[i];
         if (sum / bins.length >= 9.5) {
+          let willSpawnBear = false;
+          if (!lastSweepHadBear) {
+            if (sweepsWithoutBear >= 2) {
+              willSpawnBear = true;
+            } else {
+              willSpawnBear = Math.random() < 0.38;
+            }
+          }
+          lastSweepHadBear = willSpawnBear;
+          sweepsWithoutBear = willSpawnBear ? 0 : sweepsWithoutBear + 1;
+
           snowman.active = true;
           snowman.x = -34;
           snowman.liftY = 0;
@@ -3076,6 +3300,10 @@ footer .creator{
           snowman.angryCooldown = 0;
           snowman.speechText = "";
           snowman.speechTimer = 0;
+          snowman.bearPlanned = willSpawnBear && gWidth > 180;
+          snowman.bearTriggerX = gWidth * (0.24 + Math.random() * 0.22);
+          snowman.noticedBear = false;
+          snowman.panicking = false;
         }
       }
 
@@ -3106,6 +3334,64 @@ footer .creator{
       groundCanvas.style.pointerEvents = hoveredNow || snowman.isDragging ? "auto" : "none";
       groundCanvas.style.cursor = snowman.isDragging ? "grabbing" : (hoveredNow ? "grab" : "default");
 
+      // Occasionally trigger the polar bear chase during snowman's sweep
+      if (
+        snowman.active &&
+        snowman.bearPlanned &&
+        !bear.active &&
+        !snowman.noticedBear &&
+        !snowman.isDragging &&
+        snowman.whackTimer <= 0 &&
+        snowman.x >= snowman.bearTriggerX
+      ) {
+        bear.active = true;
+        bear.x = -58;
+        bear.runPhase = 0;
+        bear.roarTimer = 1.4;
+        bear.speechText = BEAR_LINES[Math.floor(Math.random() * BEAR_LINES.length)];
+        bear.speechTimer = 1.65;
+        snowman.bearPlanned = false;
+      }
+
+      if (bear.active) {
+        bear.x += bear.speed * dt;
+        bear.runPhase += dt * 16.5;
+        if (bear.roarTimer > 0) bear.roarTimer = Math.max(0, bear.roarTimer - dt);
+        if (bear.speechTimer > 0) {
+          bear.speechTimer = Math.max(0, bear.speechTimer - dt);
+        } else if (bear.x > 60 && bear.x < gWidth - 60 && Math.random() < 0.014) {
+          bear.speechText = BEAR_LINES[Math.floor(Math.random() * BEAR_LINES.length)];
+          bear.speechTimer = 1.1;
+          bear.roarTimer = 0.9;
+        }
+
+        // Kick up snow puffs and stomp snow bins under polar bear paws
+        if (Math.random() < 0.6) {
+          spawnSweepPuff(bear.x - 16, baseY - 3, 1);
+        }
+        const bStart = clamp(Math.floor((bear.x - 16) / BIN_SIZE), 0, bins.length - 1);
+        const bEnd = clamp(Math.floor((bear.x + 16) / BIN_SIZE), 0, bins.length - 1);
+        for (let i = bStart; i <= bEnd; i++) {
+          bins[i] *= 0.65;
+          if (bins[i] < 0.25) bins[i] = 0;
+        }
+
+        // Snowman spots the bear and starts running in panic!
+        if (snowman.active && !snowman.noticedBear && bear.x > 4) {
+          snowman.noticedBear = true;
+          snowman.panicking = true;
+          snowman.disturb = 0;
+          snowman.vy = Math.max(snowman.vy, 145);
+          snowman.liftY = Math.max(snowman.liftY, 2);
+          setSpeech(PANIC_LINES[Math.floor(Math.random() * PANIC_LINES.length)], 1.85);
+          spawnSweepPuff(snowman.x, baseY - 4, 5);
+        }
+
+        if (bear.x > gWidth + 80) {
+          bear.active = false;
+        }
+      }
+
       if (snowman.active) {
         if (snowman.whackTimer > 0) snowman.whackTimer = Math.max(0, snowman.whackTimer - dt);
         if (snowman.angryCooldown > 0) snowman.angryCooldown = Math.max(0, snowman.angryCooldown - dt);
@@ -3123,11 +3409,13 @@ footer .creator{
           snowman.liftY = targetLift;
           snowman.vy = 0;
 
-          const dragSpeed = Math.hypot(snowman.dragVx, snowman.dragVy);
-          if (dragSpeed > 230) {
-            snowman.disturb = Math.min(100, snowman.disturb + dt * (dragSpeed / 10));
-          } else {
-            snowman.disturb = Math.min(100, snowman.disturb + dt * 12);
+          if (!snowman.panicking) {
+            const dragSpeed = Math.hypot(snowman.dragVx, snowman.dragVy);
+            if (dragSpeed > 230) {
+              snowman.disturb = Math.min(100, snowman.disturb + dt * (dragSpeed / 10));
+            } else {
+              snowman.disturb = Math.min(100, snowman.disturb + dt * 12);
+            }
           }
 
           if (snowman.liftY < 10 && Math.abs(snowman.dragVx) > 60) {
@@ -3155,41 +3443,60 @@ footer .creator{
             }
           }
 
-          if (hoveredNow) {
-            if (pointerSpeed > 280) {
-              snowman.disturb = Math.min(100, snowman.disturb + dt * 45);
+          if (!snowman.panicking) {
+            if (hoveredNow) {
+              if (pointerSpeed > 280) {
+                snowman.disturb = Math.min(100, snowman.disturb + dt * 45);
+              } else {
+                snowman.disturb = Math.min(100, snowman.disturb + dt * 9);
+              }
             } else {
-              snowman.disturb = Math.min(100, snowman.disturb + dt * 9);
+              snowman.disturb = Math.max(0, snowman.disturb - dt * 18);
             }
-          } else {
-            snowman.disturb = Math.max(0, snowman.disturb - dt * 18);
           }
         }
 
-        if (snowman.disturb >= 42 && snowman.disturb < 78 && snowman.speechTimer <= 0 && snowman.whackTimer <= 0) {
-          setSpeech(WARN_LINES[Math.floor(Math.random() * WARN_LINES.length)], 0.9);
+        if (!snowman.panicking) {
+          if (snowman.disturb >= 42 && snowman.disturb < 78 && snowman.speechTimer <= 0 && snowman.whackTimer <= 0) {
+            setSpeech(WARN_LINES[Math.floor(Math.random() * WARN_LINES.length)], 0.9);
+          }
+
+          if (snowman.disturb >= 78 && snowman.whackTimer <= 0) {
+            triggerWhack(localX, localY);
+          }
         }
 
-        if (snowman.disturb >= 78 && snowman.whackTimer <= 0) {
-          triggerWhack(localX, localY);
-        }
-
-        const engaged = hoveredNow || snowman.isDragging || snowman.whackTimer > 0 || snowman.angryCooldown > 0;
+        const engaged = !snowman.panicking && (hoveredNow || snowman.isDragging || snowman.whackTimer > 0 || snowman.angryCooldown > 0);
         const targetLook = engaged ? 1 : 0;
         snowman.lookBlend += (targetLook - snowman.lookBlend) * Math.min(1, dt * (engaged ? 10 : 6));
         if (Math.abs(targetLook - snowman.lookBlend) < 0.005) snowman.lookBlend = targetLook;
 
         if (!snowman.isDragging) {
-          const moveFactor = Math.max(0, 1 - snowman.lookBlend);
-          snowman.x += snowman.speed * dt * moveFactor;
-          snowman.walkPhase += dt * 10 * moveFactor;
+          if (snowman.panicking) {
+            const gap = bear.active ? snowman.x - bear.x : 999;
+            const fleeSpeed = gap < 56 ? 292 : 254;
+            snowman.x += fleeSpeed * dt;
+            snowman.walkPhase += dt * 24;
+            if (snowman.speechTimer <= 0 && snowman.x < gWidth - 30 && Math.random() < 0.025) {
+              setSpeech(PANIC_LINES[Math.floor(Math.random() * PANIC_LINES.length)], 1.0);
+            }
+            if (Math.random() < 0.72) {
+              spawnSweepPuff(snowman.x - 10, baseY - 3, 1);
+            }
+          } else {
+            const moveFactor = Math.max(0, 1 - snowman.lookBlend);
+            snowman.x += snowman.speed * dt * moveFactor;
+            snowman.walkPhase += dt * 10 * moveFactor;
+          }
         }
         snowman.smilePhase += dt * 5.2;
-        snowman.sweepAngle = lerp(Math.sin(snowman.walkPhase * 1.2) * 0.42, -0.15, snowman.lookBlend);
+        snowman.sweepAngle = snowman.panicking
+          ? Math.sin(snowman.walkPhase * 1.1) * 0.25
+          : lerp(Math.sin(snowman.walkPhase * 1.2) * 0.42, -0.15, snowman.lookBlend);
 
         if (!snowman.isDragging && snowman.lookBlend < 0.85 && snowman.liftY < 6) {
-          const moveFactor = 1 - snowman.lookBlend;
-          const sweepTipX = snowman.x + 20 + Math.sin(snowman.sweepAngle) * 5;
+          const moveFactor = snowman.panicking ? 1 : 1 - snowman.lookBlend;
+          const sweepTipX = snowman.panicking ? snowman.x + 12 : snowman.x + 20 + Math.sin(snowman.sweepAngle) * 5;
           const clearEndIdx = Math.min(bins.length - 1, Math.floor((sweepTipX + 10) / BIN_SIZE));
           const clearStartIdx = Math.max(0, clearEndIdx - 8);
           let clearedAny = false;
@@ -3207,13 +3514,27 @@ footer .creator{
         if (!snowman.isDragging && snowman.x > gWidth + 55) {
           snowman.active = false;
           snowman.isHovered = false;
+          snowman.panicking = false;
           groundCanvas.style.pointerEvents = "none";
           groundCanvas.style.cursor = "default";
-          bins.fill(0);
+          if (!bear.active) {
+            bins.fill(0);
+          }
         }
       } else {
         groundCanvas.style.pointerEvents = "none";
         groundCanvas.style.cursor = "default";
+        if (!bear.active) {
+          // ensure snow stays clean right after chase finishes
+        }
+      }
+
+      if (!snowman.active && !bear.active) {
+        // normal accumulation continues at top of drawSnowGround
+      } else if (!snowman.active && bear.active) {
+        for (let i = 0; i < Math.min(bins.length, Math.floor(bear.x / BIN_SIZE)); i++) {
+          bins[i] = 0;
+        }
       }
 
       let maxH = 0;
@@ -3283,6 +3604,13 @@ footer .creator{
         gCtx.restore();
       }
 
+      if (bear.active) {
+        drawPolarBear(gCtx, baseY, dark);
+        if (bear.speechTimer > 0 && bear.speechText) {
+          drawSpeechBubble(gCtx, bear.x + 14, baseY - 38, bear.speechText, dark, "#ef4444");
+        }
+      }
+
       if (snowman.active) {
         drawSnowman(gCtx, baseY, eyeFollowX, eyeFollowY, dark);
         if (snowman.speechTimer > 0 && snowman.speechText) {
@@ -3302,15 +3630,18 @@ footer .creator{
     }
 
     function drawSnowman(c, groundY, eyeFollowX, eyeFollowY, dark) {
-      const f = snowman.lookBlend;
-      const isAngry = snowman.whackTimer > 0 || snowman.angryCooldown > 0 || snowman.disturb >= 48;
-      const isSurprised = snowman.isDragging && snowman.liftY > 8 && !isAngry;
+      const isPanicking = snowman.panicking;
+      const f = isPanicking ? 0 : snowman.lookBlend;
+      const isAngry = !isPanicking && (snowman.whackTimer > 0 || snowman.angryCooldown > 0 || snowman.disturb >= 48);
+      const isSurprised = isPanicking || (snowman.isDragging && snowman.liftY > 8 && !isAngry);
 
-      const walkBob = Math.abs(Math.sin(snowman.walkPhase)) * 2.8;
+      const walkBob = Math.abs(Math.sin(snowman.walkPhase)) * (isPanicking ? 4.4 : 2.8);
       const happyBob = Math.abs(Math.sin(snowman.smilePhase)) * 1.4;
       const bob = snowman.isDragging ? 0 : lerp(walkBob, happyBob, f);
 
-      let tilt = lerp(Math.sin(snowman.walkPhase) * 0.055, Math.sin(snowman.smilePhase * 0.7) * 0.035, f);
+      let tilt = isPanicking
+        ? 0.17 + Math.sin(snowman.walkPhase) * 0.08
+        : lerp(Math.sin(snowman.walkPhase) * 0.055, Math.sin(snowman.smilePhase * 0.7) * 0.035, f);
       if (snowman.isDragging) {
         tilt = clamp(snowman.dragVx * 0.0007, -0.32, 0.32);
       } else if (snowman.whackTimer > 0) {
@@ -3332,9 +3663,9 @@ footer .creator{
       c.translate(snowman.x, groundY - 1 - snowman.liftY - bob);
       c.rotate(tilt);
 
-      let broomAngle = lerp(0.28 + snowman.sweepAngle, -0.06, f);
-      let broomPivotX = lerp(6, 9, f);
-      let broomPivotY = -21;
+      let broomAngle = isPanicking ? -0.95 + snowman.sweepAngle : lerp(0.28 + snowman.sweepAngle, -0.06, f);
+      let broomPivotX = isPanicking ? -4 : lerp(6, 9, f);
+      let broomPivotY = isPanicking ? -24 : -21;
       if (snowman.whackTimer > 0) {
         const wp = 1 - snowman.whackTimer / 0.65;
         broomPivotX = 8 * snowman.whackDir;
@@ -3397,6 +3728,18 @@ footer .creator{
         c.lineTo(-15.5, -31.5 + waveY);
         c.stroke();
         c.restore();
+      } else if (isPanicking) {
+        // Flailing arm in front while running
+        c.save();
+        c.strokeStyle = "#78350f";
+        c.lineWidth = 1.7;
+        c.lineCap = "round";
+        const armWave = Math.sin(snowman.walkPhase * 1.4) * 5;
+        c.beginPath();
+        c.moveTo(5, -25);
+        c.lineTo(13, -30 + armWave);
+        c.stroke();
+        c.restore();
       }
 
       c.fillStyle = "#ffffff";
@@ -3422,11 +3765,13 @@ footer .creator{
       roundRectPath(c, -7, -33.2, 14, 3.6, 1.8);
       c.fill();
       const dragTail = snowman.isDragging ? clamp(-snowman.dragVx * 0.015, -6, 6) : 0;
-      const tailWave = Math.sin((snowman.walkPhase + snowman.smilePhase * 0.5) * 1.4) * 2.5 + dragTail;
+      const tailWave = isPanicking
+        ? -4 + Math.sin(snowman.walkPhase * 1.8) * 3
+        : Math.sin((snowman.walkPhase + snowman.smilePhase * 0.5) * 1.4) * 2.5 + dragTail;
       c.beginPath();
       c.moveTo(-5, -31);
-      c.quadraticCurveTo(-11, -30 + tailWave, -14, -25 + tailWave);
-      c.lineTo(-10, -23.5 + tailWave);
+      c.quadraticCurveTo(-11, -30 + tailWave, isPanicking ? -18 : -14, -25 + tailWave);
+      c.lineTo(isPanicking ? -13 : -10, -23.5 + tailWave);
       c.quadraticCurveTo(-7, -28, -3, -30);
       c.closePath();
       c.fill();
@@ -3438,6 +3783,19 @@ footer .creator{
       c.arc(0, -37.8, 6.4, 0, Math.PI * 2);
       c.fill();
       c.stroke();
+
+      if (isPanicking) {
+        // Panic sweat drops flying backward
+        c.save();
+        c.fillStyle = "#38bdf8";
+        const dropOff = (snowman.walkPhase * 0.4) % 1;
+        c.globalAlpha = 1 - dropOff * 0.65;
+        c.beginPath();
+        c.arc(-8 - dropOff * 6, -42 - dropOff * 3, 1.35, 0, Math.PI * 2);
+        c.arc(-10 - dropOff * 4, -37 - dropOff * 2, 1.1, 0, Math.PI * 2);
+        c.fill();
+        c.restore();
+      }
 
       if (f > 0.1) {
         c.save();
@@ -3456,20 +3814,34 @@ footer .creator{
       const erL = lerp(1.0, 1.2, f);
       const erR = lerp(0.9, 1.2, f);
 
-      c.fillStyle = "#0f172a";
-      c.beginPath();
-      c.arc(lx, ey, erL, 0, Math.PI * 2);
-      c.arc(rx, ey, erR, 0, Math.PI * 2);
-      c.fill();
-
-      if (f > 0.3 && !isAngry) {
-        c.fillStyle = "#ffffff";
-        c.globalAlpha = Math.min(1, (f - 0.3) / 0.7);
+      if (isPanicking) {
+        // Wide panicked eyes looking back slightly at the bear
+        c.fillStyle = "#0f172a";
         c.beginPath();
-        c.arc(lx - 0.35, ey - 0.4, 0.42, 0, Math.PI * 2);
-        c.arc(rx - 0.35, ey - 0.4, 0.42, 0, Math.PI * 2);
+        c.arc(0.4, -39.5, 1.45, 0, Math.PI * 2);
+        c.arc(3.8, -39.2, 1.4, 0, Math.PI * 2);
         c.fill();
-        c.globalAlpha = 1;
+        c.fillStyle = "#ffffff";
+        c.beginPath();
+        c.arc(0.0, -39.8, 0.5, 0, Math.PI * 2);
+        c.arc(3.4, -39.5, 0.5, 0, Math.PI * 2);
+        c.fill();
+      } else {
+        c.fillStyle = "#0f172a";
+        c.beginPath();
+        c.arc(lx, ey, erL, 0, Math.PI * 2);
+        c.arc(rx, ey, erR, 0, Math.PI * 2);
+        c.fill();
+
+        if (f > 0.3 && !isAngry) {
+          c.fillStyle = "#ffffff";
+          c.globalAlpha = Math.min(1, (f - 0.3) / 0.7);
+          c.beginPath();
+          c.arc(lx - 0.35, ey - 0.4, 0.42, 0, Math.PI * 2);
+          c.arc(rx - 0.35, ey - 0.4, 0.42, 0, Math.PI * 2);
+          c.fill();
+          c.globalAlpha = 1;
+        }
       }
 
       if (isAngry && f > 0.2) {
@@ -3494,7 +3866,15 @@ footer .creator{
       c.closePath();
       c.fill();
 
-      if (f > 0.2) {
+      if (isPanicking) {
+        c.save();
+        c.strokeStyle = "#0f172a";
+        c.lineWidth = 1.25;
+        c.beginPath();
+        c.arc(1.9, -34.0, 1.35, 0, Math.PI * 2);
+        c.stroke();
+        c.restore();
+      } else if (f > 0.2) {
         c.save();
         c.globalAlpha = Math.min(1, (f - 0.2) / 0.6);
         c.strokeStyle = "#0f172a";
@@ -3527,7 +3907,7 @@ footer .creator{
       c.strokeStyle = "#78350f";
       c.lineWidth = 1.6;
       c.beginPath();
-      c.moveTo(4, -25);
+      c.moveTo(isPanicking ? -3 : 4, -25);
       c.lineTo(broomPivotX + 2, broomPivotY);
       c.stroke();
 
