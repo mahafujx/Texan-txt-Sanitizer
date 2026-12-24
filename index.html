@@ -361,9 +361,6 @@ button,input,select,textarea{font:inherit;color:inherit}
 .btn-undo:hover:not(:disabled) .btn-ico{
   transform:rotate(-24deg) scale(1.12);
 }
-.btn-reinput:hover:not(:disabled) .btn-ico{
-  transform:translateX(-2px) scale(1.12);
-}
 .btn-sample:hover:not(:disabled) .btn-ico{
   transform:rotate(14deg) scale(1.16);
 }
@@ -439,16 +436,94 @@ select.select:hover{
   box-shadow:0 3px 10px var(--shine-a);
 }
 
-.preset-bar{
+.preset-dock{
   flex-shrink:0;
+  position:relative;
+  z-index:45;
+  margin-top:14px;
+  animation:fadeSlideUp .4s cubic-bezier(.22,1,.36,1) .05s both;
+  transition:margin-top .22s ease;
+}
+.preset-dock-handle{
+  display:none;
+}
+.preset-bar{
   display:flex;
   justify-content:space-between;
   align-items:center;
   gap:10px;
   flex-wrap:wrap;
-  margin-top:14px;
-  animation:fadeSlideUp .4s cubic-bezier(.22,1,.36,1) .05s both;
+  transition:opacity .2s ease,transform .22s cubic-bezier(.22,1,.36,1),visibility .2s ease;
 }
+
+/* Compact mode when long text is entered */
+.app.compact-presets .preset-dock{
+  height:14px;
+  margin-top:4px;
+}
+.app.compact-presets .preset-dock::before{
+  content:"";
+  position:absolute;
+  inset:-10px 0 -8px 0;
+  cursor:pointer;
+}
+.app.compact-presets .preset-dock-handle{
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  height:100%;
+  cursor:pointer;
+}
+.handle-pill{
+  display:inline-flex;
+  align-items:center;
+  gap:5px;
+  width:78px;
+  height:5px;
+  border-radius:999px;
+  background:var(--line);
+  box-shadow:0 1px 4px rgba(0,0,0,.08);
+  transition:background-color .2s ease,width .22s ease,box-shadow .2s ease;
+}
+.app.compact-presets .preset-dock:hover .handle-pill,
+.app.compact-presets .preset-dock.revealed .handle-pill{
+  background:var(--accent);
+  width:110px;
+  box-shadow:0 0 10px var(--shine-a);
+}
+.app.compact-presets .preset-bar{
+  position:absolute;
+  top:14px;
+  left:0;
+  right:0;
+  padding:10px 14px;
+  background:var(--surface);
+  background:color-mix(in srgb, var(--surface) 96%, transparent);
+  backdrop-filter:blur(14px);
+  border:1px solid var(--accent);
+  border-radius:12px;
+  box-shadow:0 12px 32px rgba(0,0,0,.14), 0 0 0 3px var(--shine-a);
+  opacity:0;
+  visibility:hidden;
+  pointer-events:none;
+  transform:translateY(-8px) scale(.99);
+}
+.app.compact-presets .preset-dock.revealed .preset-bar{
+  opacity:1;
+  visibility:visible;
+  pointer-events:auto;
+  transform:translateY(0) scale(1);
+}
+.app.compact-presets .doc-tabs-bar{
+  margin-top:4px;
+}
+@media(max-width:780px){
+  .app.compact-presets .pane textarea.editor-input,
+  .app.compact-presets .pane .editor-output{
+    height:360px;
+  }
+}
+
 .preset-tabs{
   display:flex;
   align-items:center;
@@ -492,7 +567,7 @@ select.select:hover{
   border-radius:10px;
   box-shadow:var(--shadow);
   padding:6px;
-  z-index:40;
+  z-index:50;
   display:none;
 }
 .dropdown-menu.open{
@@ -534,6 +609,7 @@ select.select:hover{
   overflow-x:auto;
   padding-bottom:2px;
   animation:fadeSlideUp .42s cubic-bezier(.22,1,.36,1) .09s both;
+  transition:margin-top .22s ease;
 }
 .doc-tab{
   display:inline-flex;
@@ -907,7 +983,7 @@ footer .creator{
 </style>
 </head>
 <body>
-<div class="app">
+<div class="app" id="appRoot">
   <header class="navbar">
     <div class="brand">
       <div class="texan-logo-badge" aria-label="Texan Logo">
@@ -958,29 +1034,34 @@ footer .creator{
     </div>
   </header>
 
-  <div class="preset-bar">
-    <div class="preset-tabs" id="presetTabs"></div>
-    <div class="mode-controls">
-      <label class="switch-wrap" title="Remove all # and * symbols">
-        <input type="checkbox" id="quickRemoveHashStar" checked>
-        Remove # &amp; *
-      </label>
-      <label class="switch-wrap" title="Remove all emojis">
-        <input type="checkbox" id="quickRemoveEmojis" checked>
-        Remove emojis
-      </label>
-      <label class="switch-wrap" title="Remove extra spaces and extra blank lines">
-        <input type="checkbox" id="quickCleanSpaces" checked>
-        Clean spaces
-      </label>
-      <label class="switch-wrap" title="Sanitize automatically as you type">
-        <input type="checkbox" id="autoModeToggle" checked>
-        Auto-Sanitize
-      </label>
-      <button type="button" class="btn btn-primary btn-sample" id="sanitizeBtn" title="Shortcut: Ctrl + Enter">
-        <svg class="btn-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m12 3-1.9 5.8a2 2 0 0 1-1.3 1.3L3 12l5.8 1.9a2 2 0 0 1 1.3 1.3L12 21l1.9-5.8a2 2 0 0 1 1.3-1.3L21 12l-5.8-1.9a2 2 0 0 1-1.3-1.3Z"/></svg>
-        <span class="btn-label">Sanitize</span>
-      </button>
+  <div class="preset-dock" id="presetDock">
+    <div class="preset-dock-handle" id="presetDockHandle" title="Hover or click to show presets & options">
+      <span class="handle-pill"></span>
+    </div>
+    <div class="preset-bar">
+      <div class="preset-tabs" id="presetTabs"></div>
+      <div class="mode-controls">
+        <label class="switch-wrap" title="Remove all # and * symbols">
+          <input type="checkbox" id="quickRemoveHashStar" checked>
+          Remove # &amp; *
+        </label>
+        <label class="switch-wrap" title="Remove all emojis">
+          <input type="checkbox" id="quickRemoveEmojis" checked>
+          Remove emojis
+        </label>
+        <label class="switch-wrap" title="Remove extra spaces and extra blank lines">
+          <input type="checkbox" id="quickCleanSpaces" checked>
+          Clean spaces
+        </label>
+        <label class="switch-wrap" title="Sanitize automatically as you type">
+          <input type="checkbox" id="autoModeToggle" checked>
+          Auto-Sanitize
+        </label>
+        <button type="button" class="btn btn-primary btn-sample" id="sanitizeBtn" title="Shortcut: Ctrl + Enter">
+          <svg class="btn-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m12 3-1.9 5.8a2 2 0 0 1-1.3 1.3L3 12l5.8 1.9a2 2 0 0 1 1.3 1.3L12 21l1.9-5.8a2 2 0 0 1 1.3-1.3L21 12l-5.8-1.9a2 2 0 0 1-1.3-1.3Z"/></svg>
+          <span class="btn-label">Sanitize</span>
+        </button>
+      </div>
     </div>
   </div>
 
@@ -1010,10 +1091,6 @@ footer .creator{
             <svg class="btn-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7v6h6"/><path d="M21 17a9 9 0 0 0-9-9 9 9 0 0 0-6 2.3L3 13"/></svg>
             <span class="btn-label">Undo</span>
           </button>
-          <button type="button" class="btn btn-sm btn-sample" id="sampleBtn">
-            <svg class="btn-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m21.64 3.64-1.28-1.28a1.21 1.21 0 0 0-1.72 0L2.36 18.64a1.21 1.21 0 0 0 0 1.72l1.28 1.28a1.2 1.2 0 0 0 1.72 0L21.64 5.36a1.2 1.2 0 0 0 0-1.72Z"/><path d="m14 7 3 3"/></svg>
-            <span class="btn-label">Sample</span>
-          </button>
           <button type="button" class="btn btn-sm btn-clear" id="clearBtn">
             <svg class="btn-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18"/><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/></svg>
             <span class="btn-label">Clear</span>
@@ -1034,10 +1111,6 @@ footer .creator{
           <span id="changeStats" style="color:var(--amber-text);text-transform:none"></span>
         </div>
         <div class="pane-tools">
-          <button type="button" class="btn btn-sm btn-reinput" id="reinputBtn" disabled title="Send output back into input for another pass">
-            <svg class="btn-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 14 4 9 9 4"/><path d="M20 20v-7a4 4 0 0 0-4-4H4"/></svg>
-            <span class="btn-label">Reinput</span>
-          </button>
           <button type="button" class="btn btn-sm btn-primary" id="copyBtn" disabled>
             <svg class="btn-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect width="14" height="14" x="8" y="8" rx="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></svg>
             <span class="btn-label">Copy Text</span>
@@ -1393,7 +1466,12 @@ footer .creator{
   let hoveredSegIdx = null;
   let hidePopoverTimer = null;
   let ruleToEdited = false;
+  let isCompactPresets = false;
+  let hideDockTimer = null;
 
+  const appRoot = document.getElementById("appRoot");
+  const presetDock = document.getElementById("presetDock");
+  const presetDockHandle = document.getElementById("presetDockHandle");
   const inp = document.getElementById("inp");
   const out = document.getElementById("out");
   const outputPane = document.getElementById("outputPane");
@@ -1411,10 +1489,8 @@ footer .creator{
   const shortcutHint = document.getElementById("shortcutHint");
   const activePresetLabel = document.getElementById("activePresetLabel");
   const copyBtn = document.getElementById("copyBtn");
-  const reinputBtn = document.getElementById("reinputBtn");
   const pasteBtn = document.getElementById("pasteBtn");
   const undoBtn = document.getElementById("undoBtn");
-  const sampleBtn = document.getElementById("sampleBtn");
   const clearBtn = document.getElementById("clearBtn");
   const matchesStrip = document.getElementById("matchesStrip");
   const floatingRestore = document.getElementById("floatingRestore");
@@ -1470,6 +1546,48 @@ footer .creator{
 
   const activePreset = () => presets.find(p => p.id === appState.activePresetId) || presets[0];
   const activeTab = () => tabs.find(t => t.id === appState.activeTabId) || tabs[0];
+
+  function updateCompactMode() {
+    const raw = inp.value || "";
+    const lines = raw ? raw.split(/\r\n|\r|\n/).length : 0;
+    const overflows = raw.length > 0 && inp.scrollHeight > inp.clientHeight + 8;
+
+    if (!raw.trim()) {
+      isCompactPresets = false;
+    } else if (raw.length >= 220 || lines >= 6 || overflows) {
+      isCompactPresets = true;
+    } else if (raw.length < 160 && lines < 5 && !overflows) {
+      isCompactPresets = false;
+    }
+
+    appRoot.classList.toggle("compact-presets", isCompactPresets);
+    if (!isCompactPresets) {
+      presetDock.classList.remove("revealed");
+    }
+  }
+
+  function showPresetDock() {
+    clearTimeout(hideDockTimer);
+    if (isCompactPresets) presetDock.classList.add("revealed");
+  }
+
+  function scheduleHidePresetDock() {
+    clearTimeout(hideDockTimer);
+    hideDockTimer = setTimeout(() => {
+      const menu = document.getElementById("morePresetsMenu");
+      if (menu && menu.classList.contains("open")) return;
+      if (presetDock.matches(":hover")) return;
+      presetDock.classList.remove("revealed");
+    }, 160);
+  }
+
+  presetDock.addEventListener("mouseenter", showPresetDock);
+  presetDock.addEventListener("mouseleave", scheduleHidePresetDock);
+  presetDockHandle.addEventListener("click", () => {
+    if (!isCompactPresets) return;
+    presetDock.classList.toggle("revealed");
+  });
+  window.addEventListener("resize", updateCompactMode);
 
   function flashOutputPane() {
     outputPane.classList.remove("flash-pulse");
@@ -1633,6 +1751,7 @@ footer .creator{
     const wIn = wordCount(raw);
     inputStats.textContent = `${wIn} ${wIn === 1 ? "word" : "words"} · ${raw.length} chars`;
     activePresetLabel.textContent = "Preset: " + activePreset().name;
+    updateCompactMode();
 
     if (!raw) {
       segments = [];
@@ -1642,7 +1761,6 @@ footer .creator{
       outputStats.textContent = "0 words · 0 chars";
       changeStats.textContent = "";
       copyBtn.disabled = true;
-      reinputBtn.disabled = true;
       renderMatchesStrip([]);
       return;
     }
@@ -1652,7 +1770,6 @@ footer .creator{
       out.classList.add("empty");
       changeStats.textContent = "Pending";
       copyBtn.disabled = true;
-      reinputBtn.disabled = true;
       renderMatchesStrip([]);
       return;
     }
@@ -1686,7 +1803,6 @@ footer .creator{
     changeStats.textContent = statusParts.length ? statusParts.join(" · ") : "No changes";
 
     copyBtn.disabled = false;
-    reinputBtn.disabled = false;
     renderMatchesStrip([...matchedSummary.entries()]);
   }
 
@@ -1806,7 +1922,12 @@ footer .creator{
 
   document.addEventListener("click", e => {
     const menu = document.getElementById("morePresetsMenu");
-    if (menu && !e.target.closest(".dropdown")) menu.classList.remove("open");
+    if (menu && !e.target.closest(".dropdown")) {
+      menu.classList.remove("open");
+      if (isCompactPresets && !presetDock.matches(":hover")) {
+        scheduleHidePresetDock();
+      }
+    }
   });
 
   quickRemoveHashStar.addEventListener("change", () => {
@@ -1890,6 +2011,7 @@ footer .creator{
     updateFindMatches();
     if (appState.autoMode) runSanitize();
     else { pendingManual = !!inp.value; renderOutput(); }
+    requestAnimationFrame(updateCompactMode);
   }
 
   let inputDebounceUndo = null;
@@ -1945,15 +2067,6 @@ footer .creator{
     inp.focus();
   };
 
-  sampleBtn.onclick = () => {
-    const t = activeTab();
-    if (inp.value) pushUndo(t, inp.value);
-    t.input = "### Hello **Client**! 😀🔥 Please   send your   **PayPal**   emails, calls,   or *WhatsApp*   numbers. 🚀 No bitcoin or cryptocurrency pays!\n\n\n* Leave Facebook reviews   and feedback! ❤️  #order";
-    inp.value = t.input;
-    saveAll();
-    runSanitize({ flash: true });
-  };
-
   pasteBtn.onclick = async () => {
     const lbl = pasteBtn.querySelector(".btn-label") || pasteBtn;
     const prevLabel = lbl.textContent;
@@ -1972,17 +2085,6 @@ footer .creator{
       lbl.textContent = "Use Ctrl+V";
     }
     setTimeout(() => lbl.textContent = prevLabel, 1300);
-  };
-
-  reinputBtn.onclick = () => {
-    const plain = getPlainOutput();
-    if (!plain) return;
-    const t = activeTab();
-    pushUndo(t, inp.value);
-    t.input = plain;
-    inp.value = plain;
-    saveAll();
-    runSanitize({ flash: true });
   };
 
   async function copyText(str, btn) {
