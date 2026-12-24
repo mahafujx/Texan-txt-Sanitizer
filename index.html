@@ -842,7 +842,7 @@ footer .creator{
 
 <script>
 (() => {
-  const CURRENT_RULES_VERSION = 3;
+  const CURRENT_RULES_VERSION = 4;
 
   const EMOJI_REGEX = (() => {
     try {
@@ -891,7 +891,6 @@ footer .creator{
     { from: "telegram", to: "te-legram" },
     { from: "skype", to: "sk-ype" },
     { from: "discord", to: "dis-cord" },
-    { from: "zoom", to: "z-oom" },
     { from: "call", to: "ca-ll" },
     { from: "facetime", to: "fa-cetime" },
     { from: "linkedin", to: "lin-kedin" },
@@ -905,10 +904,8 @@ footer .creator{
     { from: "phone", to: "ph-one" },
     { from: "contact", to: "con-tact" },
     { from: "number", to: "n-umber" },
-    { from: "out", to: "o-ut" },
     { from: "outside", to: "o-utside" },
     { from: "kill", to: "ki-ll" },
-    { from: "fiverr", to: "fi-verr" },
     { from: "upwork", to: "up-work" },
     { from: "rating", to: "ra-ting" },
     { from: "ratings", to: "ra-tings" },
@@ -1042,8 +1039,14 @@ footer .creator{
       if (typeof p.matchSuffixes !== "boolean") p.matchSuffixes = true;
       if (typeof p.removeEmojis !== "boolean") p.removeEmojis = p.id !== "restore";
     });
+    const removedFiverrWords = new Set(["out", "fiverr", "zoom"]);
     const fiverrPreset = presets.find(p => p.id === "fiverr");
     if (fiverrPreset && Array.isArray(fiverrPreset.rules)) {
+      if (appState.rulesVersion < 4) {
+        fiverrPreset.rules = fiverrPreset.rules.filter(
+          r => !removedFiverrWords.has(String(r.from || "").toLowerCase())
+        );
+      }
       const existing = new Set(fiverrPreset.rules.map(r => String(r.from || "").toLowerCase()));
       for (const r of DEFAULT_FIVERR_RULES) {
         if (!existing.has(r.from.toLowerCase())) {
@@ -1054,6 +1057,12 @@ footer .creator{
     }
     const restorePreset = presets.find(p => p.id === "restore");
     if (restorePreset && Array.isArray(restorePreset.rules)) {
+      if (appState.rulesVersion < 4) {
+        const removedRestoreWords = new Set(["o-ut", "fi-verr", "z-oom"]);
+        restorePreset.rules = restorePreset.rules.filter(
+          r => !removedRestoreWords.has(String(r.from || "").toLowerCase())
+        );
+      }
       const existing = new Set(restorePreset.rules.map(r => String(r.from || "").toLowerCase()));
       for (const r of DEFAULT_FIVERR_RULES) {
         if (!existing.has(r.to.toLowerCase())) {
