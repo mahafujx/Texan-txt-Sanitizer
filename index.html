@@ -30,7 +30,6 @@
   --shine-b:rgba(251,191,36,.20);
   --shine-beam:rgba(246,200,21,.34);
   --shine-core:rgba(255,232,120,.48);
-  --ease-120:cubic-bezier(.16,1,.3,1);
   color-scheme:light;
 }
 :root[data-theme="texan-dark"]{
@@ -163,16 +162,16 @@
   100%{transform:translate3d(340%,0,0) rotate(22deg);opacity:0}
 }
 @keyframes fadeSlideUp{
-  from{opacity:0;transform:translate3d(0,10px,0)}
-  to{opacity:1;transform:translate3d(0,0,0)}
+  from{opacity:0;transform:translateY(10px)}
+  to{opacity:1;transform:translateY(0)}
 }
 @keyframes modalPop{
-  from{opacity:0;transform:translate3d(0,8px,0) scale(.96)}
-  to{opacity:1;transform:translate3d(0,0,0) scale(1)}
+  from{opacity:0;transform:scale(.95) translateY(8px)}
+  to{opacity:1;transform:scale(1) translateY(0)}
 }
 @keyframes popoverIn{
-  from{opacity:0;transform:translate3d(0,4px,0) scale(.96)}
-  to{opacity:1;transform:translate3d(0,0,0) scale(1)}
+  from{opacity:0;transform:translateY(4px) scale(.96)}
+  to{opacity:1;transform:translateY(0) scale(1)}
 }
 @keyframes sanitizeFlash{
   0%{box-shadow:0 0 0 0 var(--shine-beam)}
@@ -180,30 +179,29 @@
   100%{box-shadow:0 2px 10px rgba(0,0,0,.03)}
 }
 @keyframes copyPop{
-  0%{transform:scale3d(1,1,1)}
-  40%{transform:scale3d(1.07,1.07,1)}
-  100%{transform:scale3d(1,1,1)}
+  0%{transform:scale(1)}
+  40%{transform:scale(1.08)}
+  100%{transform:scale(1)}
 }
 @keyframes santaCapSway{
-  0%,100%{transform:rotate(-20deg) translate3d(0,0,0) scale(1)}
-  25%{transform:rotate(-7deg) translate3d(1px,-3.5px,0) scale(1.04)}
-  50%{transform:rotate(5deg) translate3d(2.5px,-1px,0) scale(1.07)}
-  75%{transform:rotate(-9deg) translate3d(1px,-4px,0) scale(1.03)}
+  0%,100%{transform:rotate(-20deg) translate(0, 0) scale(1)}
+  25%{transform:rotate(-7deg) translate(1px, -3.5px) scale(1.04)}
+  50%{transform:rotate(5deg) translate(2.5px, -1px) scale(1.07)}
+  75%{transform:rotate(-9deg) translate(1px, -4px) scale(1.03)}
 }
 @keyframes santaPomBob{
-  0%,100%{transform:translate3d(0,0,0) scale(1)}
-  50%{transform:translate3d(2.2px,3px,0) scale(1.1)}
+  0%,100%{transform:translate(0, 0) scale(1)}
+  50%{transform:translate(2.2px, 3px) scale(1.1)}
 }
 @keyframes treeGentleSway{
-  0%,100%{transform:rotate(-4.5deg) translate3d(0,0,0)}
-  50%{transform:rotate(4.5deg) translate3d(0,-1.8px,0)}
+  0%,100%{transform:rotate(-4.5deg) translateY(0)}
+  50%{transform:rotate(4.5deg) translateY(-1.8px)}
 }
 @keyframes treeTwinkle{
   0%,100%{opacity:1;transform:scale(1)}
   50%{opacity:.55;transform:scale(.82)}
 }
 
-html{scroll-behavior:smooth}
 *{box-sizing:border-box}
 body{
   margin:0;
@@ -213,7 +211,7 @@ body{
   line-height:1.5;
   padding-top:env(safe-area-inset-top,0px);
   padding-bottom:env(safe-area-inset-bottom,0px);
-  transition:background-color .18s var(--ease-120),color .18s var(--ease-120);
+  transition:background-color .25s ease,color .25s ease;
 }
 body::before{
   content:"";
@@ -221,14 +219,11 @@ body::before{
   inset:-10%;
   z-index:-1;
   pointer-events:none;
-  will-change:transform;
-  transform:translateZ(0);
-  backface-visibility:hidden;
   background:
     radial-gradient(circle at 12% 16%, var(--shine-a) 0%, transparent 44%),
     radial-gradient(circle at 88% 84%, var(--shine-b) 0%, transparent 48%);
   animation:bgAuraFloat 12s ease-in-out infinite;
-  transition:background .25s var(--ease-120);
+  transition:background .35s ease;
 }
 body::after{
   content:"";
@@ -239,9 +234,6 @@ body::after{
   height:200%;
   z-index:-1;
   pointer-events:none;
-  will-change:transform,opacity;
-  transform:translateZ(0);
-  backface-visibility:hidden;
   background:linear-gradient(
     90deg,
     transparent 0%,
@@ -260,8 +252,6 @@ body::after{
   height:100%;
   pointer-events:none;
   z-index:0;
-  will-change:transform;
-  transform:translateZ(0);
 }
 
 button,input,select,textarea{font:inherit;color:inherit}
@@ -301,8 +291,8 @@ button,input,select,textarea{font:inherit;color:inherit}
   border-bottom:3px solid var(--accent);
   border-radius:14px;
   box-shadow:var(--shadow);
-  animation:fadeSlideUp .28s var(--ease-120) both;
-  transition:background-color .18s var(--ease-120),border-color .18s var(--ease-120);
+  animation:fadeSlideUp .35s cubic-bezier(.22,1,.36,1) both;
+  transition:background-color .25s ease,border-color .25s ease;
 }
 .brand{
   display:flex;
@@ -319,11 +309,10 @@ button,input,select,textarea{font:inherit;color:inherit}
   border-radius:10px;
   padding:5px 12px 5px 8px;
   box-shadow:0 2px 10px rgba(0,0,0,.15);
-  will-change:transform;
-  transition:transform .16s var(--ease-120),box-shadow .18s var(--ease-120);
+  transition:transform .2s cubic-bezier(.22,1,.36,1),box-shadow .2s ease;
 }
 .texan-logo-badge:hover{
-  transform:translate3d(0,-2px,0);
+  transform:translateY(-2px);
   box-shadow:0 6px 18px var(--shine-a);
 }
 .texan-logo-badge svg.texan-wordmark{
@@ -340,15 +329,12 @@ button,input,select,textarea{font:inherit;color:inherit}
   pointer-events:none;
   transform-origin:58% 85%;
   filter:drop-shadow(0 3px 5px rgba(0,0,0,.32));
-  will-change:transform;
-  backface-visibility:hidden;
   animation:santaCapSway 2.1s ease-in-out infinite;
   z-index:2;
 }
 .santa-cap .santa-pom{
   transform-box:fill-box;
   transform-origin:center;
-  will-change:transform;
   animation:santaPomBob 1.05s ease-in-out infinite;
 }
 .festive-trees{
@@ -364,8 +350,6 @@ button,input,select,textarea{font:inherit;color:inherit}
   display:block;
   transform-origin:bottom center;
   filter:drop-shadow(0 2px 3px rgba(0,0,0,.16));
-  will-change:transform;
-  backface-visibility:hidden;
   animation:treeGentleSway 3s ease-in-out infinite;
 }
 .xmas-tree.tree-sm{width:17px;height:22px;animation-duration:2.7s;animation-delay:-.7s}
@@ -374,7 +358,6 @@ button,input,select,textarea{font:inherit;color:inherit}
 .xmas-tree .star-glow{
   transform-box:fill-box;
   transform-origin:center;
-  will-change:transform,opacity;
   animation:treeTwinkle 2.2s ease-in-out infinite;
 }
 .xmas-tree.tree-lg .star-glow{animation-delay:-.9s}
@@ -417,42 +400,39 @@ button,input,select,textarea{font:inherit;color:inherit}
   cursor:pointer;
   display:inline-flex;align-items:center;justify-content:center;gap:6px;
   box-shadow:0 1px 3px rgba(0,0,0,.05), inset 0 1px 0 rgba(255,255,255,.35);
-  will-change:transform;
   transition:
-    background .15s var(--ease-120),
-    border-color .15s var(--ease-120),
-    color .15s var(--ease-120),
-    transform .14s var(--ease-120),
-    box-shadow .16s var(--ease-120);
+    background .2s ease,
+    border-color .2s ease,
+    color .2s ease,
+    transform .18s cubic-bezier(.22,1,.36,1),
+    box-shadow .2s ease;
 }
 .btn::after{
   content:"";
   position:absolute;
   top:0;
-  left:0;
+  left:-130%;
   width:55%;
   height:100%;
   background:linear-gradient(120deg,transparent,var(--shine-core),transparent);
-  transform:translate3d(-240%,0,0) skewX(-22deg);
-  transition:transform .38s var(--ease-120);
+  transform:skewX(-22deg);
+  transition:left .5s ease;
   pointer-events:none;
   opacity:.75;
-  will-change:transform;
 }
 .btn:hover:not(:disabled)::after{
-  transform:translate3d(280%,0,0) skewX(-22deg);
+  left:150%;
 }
 .btn .btn-ico{
   width:14px;
   height:14px;
   flex-shrink:0;
-  will-change:transform;
-  transition:transform .16s var(--ease-120);
+  transition:transform .22s cubic-bezier(.22,1,.36,1);
 }
 .btn:hover:not(:disabled){
   background:var(--surface);
   border-color:var(--accent);
-  transform:translate3d(0,-2px,0);
+  transform:translateY(-2px);
   box-shadow:0 5px 14px var(--shine-a), 0 2px 5px rgba(0,0,0,.06);
 }
 .btn:hover:not(:disabled) .btn-ico{
@@ -471,7 +451,7 @@ button,input,select,textarea{font:inherit;color:inherit}
   box-shadow:0 5px 14px rgba(220,38,38,.18);
 }
 .btn:active:not(:disabled){
-  transform:translate3d(0,0,0) scale(.95);
+  transform:translateY(0) scale(.95);
   box-shadow:0 1px 2px rgba(0,0,0,.06);
 }
 .btn:disabled{
@@ -518,7 +498,7 @@ button,input,select,textarea{font:inherit;color:inherit}
   color:var(--ok) !important;
   border-color:var(--ok) !important;
   background:var(--restored-bg) !important;
-  animation:copyPop .24s var(--ease-120);
+  animation:copyPop .3s ease;
 }
 
 select.select{
@@ -529,7 +509,7 @@ select.select{
   font-size:.84rem;
   font-weight:600;
   cursor:pointer;
-  transition:border-color .14s var(--ease-120),background-color .14s var(--ease-120),box-shadow .14s var(--ease-120);
+  transition:border-color .15s ease,background-color .15s ease,box-shadow .15s ease;
 }
 select.select:hover{
   border-color:var(--accent);
@@ -541,8 +521,8 @@ select.select:hover{
   position:relative;
   z-index:45;
   margin-top:14px;
-  animation:fadeSlideUp .32s var(--ease-120) .04s both;
-  transition:margin-top .18s var(--ease-120);
+  animation:fadeSlideUp .4s cubic-bezier(.22,1,.36,1) .05s both;
+  transition:margin-top .22s ease;
 }
 .preset-dock-handle{
   display:none;
@@ -553,8 +533,7 @@ select.select:hover{
   align-items:center;
   gap:10px;
   flex-wrap:wrap;
-  will-change:transform,opacity;
-  transition:opacity .16s var(--ease-120),transform .18s var(--ease-120),visibility .16s ease;
+  transition:opacity .2s ease,transform .22s cubic-bezier(.22,1,.36,1),visibility .2s ease;
 }
 
 .app.compact-presets .preset-dock{
@@ -583,7 +562,7 @@ select.select:hover{
   border-radius:999px;
   background:var(--line);
   box-shadow:0 1px 4px rgba(0,0,0,.08);
-  transition:background-color .16s var(--ease-120),width .18s var(--ease-120),box-shadow .16s var(--ease-120);
+  transition:background-color .2s ease,width .22s ease,box-shadow .2s ease;
 }
 .app.compact-presets .preset-dock:hover .handle-pill,
 .app.compact-presets .preset-dock.revealed .handle-pill{
@@ -606,13 +585,13 @@ select.select:hover{
   opacity:0;
   visibility:hidden;
   pointer-events:none;
-  transform:translate3d(0,-8px,0) scale(.99);
+  transform:translateY(-8px) scale(.99);
 }
 .app.compact-presets .preset-dock.revealed .preset-bar{
   opacity:1;
   visibility:visible;
   pointer-events:auto;
-  transform:translate3d(0,0,0) scale(1);
+  transform:translateY(0) scale(1);
 }
 .app.compact-presets .doc-tabs-bar{
   margin-top:4px;
@@ -639,14 +618,13 @@ select.select:hover{
   font-weight:600;
   cursor:pointer;
   color:var(--muted);
-  will-change:transform;
-  transition:all .15s var(--ease-120);
+  transition:all .18s cubic-bezier(.22,1,.36,1);
 }
 .preset-pill:hover{
   color:var(--text);
   background:var(--surface-2);
   border-color:var(--accent);
-  transform:translate3d(0,-1px,0);
+  transform:translateY(-1px);
   box-shadow:0 3px 10px var(--shine-a);
 }
 .preset-pill:active{transform:scale(.95)}
@@ -673,7 +651,7 @@ select.select:hover{
 }
 .dropdown-menu.open{
   display:block;
-  animation:popoverIn .14s var(--ease-120) both;
+  animation:popoverIn .16s ease both;
 }
 .dropdown-item{
   width:100%;
@@ -685,7 +663,7 @@ select.select:hover{
   font-size:.84rem;
   cursor:pointer;
   display:flex;justify-content:space-between;align-items:center;
-  transition:background-color .1s ease;
+  transition:background-color .12s ease;
 }
 .dropdown-item:hover{background:var(--surface-2)}
 .dropdown-item.active{color:var(--amber-text);font-weight:700}
@@ -696,7 +674,7 @@ select.select:hover{
 .switch-wrap{
   display:inline-flex;align-items:center;gap:6px;
   font-size:.83rem;font-weight:600;color:var(--muted);cursor:pointer;user-select:none;
-  transition:color .12s ease;
+  transition:color .15s ease;
 }
 .switch-wrap:hover{color:var(--text)}
 .switch-wrap input{accent-color:var(--accent);width:15px;height:15px;cursor:pointer}
@@ -709,8 +687,8 @@ select.select:hover{
   margin-top:14px;
   min-width:0;
   max-width:100%;
-  animation:fadeSlideUp .34s var(--ease-120) .07s both;
-  transition:margin-top .18s var(--ease-120);
+  animation:fadeSlideUp .42s cubic-bezier(.22,1,.36,1) .09s both;
+  transition:margin-top .22s ease;
 }
 .doc-tabs-list{
   display:flex;
@@ -756,10 +734,9 @@ select.select:hover{
   color:var(--muted);
   cursor:pointer;
   white-space:nowrap;
-  will-change:transform;
-  transition:background-color .13s var(--ease-120),color .13s var(--ease-120),border-color .13s var(--ease-120),transform .13s var(--ease-120);
+  transition:background-color .15s ease,color .15s ease,border-color .15s ease,transform .14s ease;
 }
-.doc-tab:hover{color:var(--text);transform:translate3d(0,-1px,0)}
+.doc-tab:hover{color:var(--text);transform:translateY(-1px)}
 .doc-tab.active{
   background:var(--surface);
   color:var(--text);
@@ -770,7 +747,7 @@ select.select:hover{
   border:0;background:transparent;padding:2px 3px;border-radius:4px;
   color:var(--muted);cursor:pointer;font-size:.9rem;line-height:1;
   display:inline-flex;align-items:center;justify-content:center;
-  transition:background-color .1s ease,color .1s ease,opacity .12s ease;
+  transition:background-color .12s ease,color .12s ease,opacity .15s ease;
 }
 .doc-tab .rename-tab svg{
   width:12px;height:12px;display:block;
@@ -806,7 +783,7 @@ select.select:hover{
 }
 .find-bar.open{
   display:flex;
-  animation:popoverIn .15s var(--ease-120) both;
+  animation:popoverIn .18s ease both;
 }
 .find-bar input[type="text"]{
   flex:1 1 160px;
@@ -829,7 +806,7 @@ select.select:hover{
   flex:1 1 0;
   min-height:240px;
   align-items:stretch;
-  animation:fadeSlideUp .36s var(--ease-120) .1s both;
+  animation:fadeSlideUp .45s cubic-bezier(.22,1,.36,1) .13s both;
 }
 @media(max-width:780px){
   .editor-grid{
@@ -848,14 +825,14 @@ select.select:hover{
   min-height:0;
   height:100%;
   box-shadow:0 2px 10px rgba(0,0,0,.03);
-  transition:border-color .16s var(--ease-120),box-shadow .16s var(--ease-120),background-color .18s var(--ease-120);
+  transition:border-color .2s ease,box-shadow .2s ease,background-color .25s ease;
 }
 .pane:focus-within{
   border-color:var(--accent);
   box-shadow:0 0 0 3px var(--shine-a), var(--shadow);
 }
 .pane.flash-pulse{
-  animation:sanitizeFlash .34s var(--ease-120);
+  animation:sanitizeFlash .45s ease;
 }
 .pane-header{
   flex-shrink:0;
@@ -953,12 +930,11 @@ mark.sanitized{
   padding:0 3px;
   cursor:pointer;
   font-weight:600;
-  will-change:transform;
-  transition:transform .12s var(--ease-120),filter .12s ease,box-shadow .12s ease;
+  transition:transform .14s ease,filter .14s ease,box-shadow .14s ease;
 }
 mark.sanitized:hover{
   filter:brightness(.97);
-  transform:translate3d(0,-1px,0);
+  transform:translateY(-1px);
   box-shadow:0 2px 6px var(--shine-a);
 }
 span.restored-seg{
@@ -968,7 +944,7 @@ span.restored-seg{
   border-radius:4px;
   padding:0 2px;
   cursor:pointer;
-  transition:filter .12s ease;
+  transition:filter .14s ease;
 }
 span.restored-seg:hover{filter:brightness(.95)}
 
@@ -984,11 +960,10 @@ span.restored-seg:hover{filter:brightness(.95)}
   padding:5px 8px;
   box-shadow:var(--shadow);
   font-size:.78rem;
-  will-change:transform,opacity;
 }
 .floating-restore.show{
   display:flex;
-  animation:popoverIn .12s var(--ease-120) both;
+  animation:popoverIn .14s ease both;
 }
 
 .matches-strip{
@@ -1005,7 +980,7 @@ span.restored-seg:hover{filter:brightness(.95)}
   font-size:.82rem;
   max-height:92px;
   overflow-y:auto;
-  animation:fadeSlideUp .38s var(--ease-120) .12s both;
+  animation:fadeSlideUp .48s cubic-bezier(.22,1,.36,1) .16s both;
 }
 .match-chip{
   display:inline-flex;align-items:center;gap:5px;
@@ -1016,10 +991,9 @@ span.restored-seg:hover{filter:brightness(.95)}
   padding:2px 9px;
   font-size:.77rem;
   font-weight:600;
-  will-change:transform;
-  transition:transform .12s var(--ease-120);
+  transition:transform .14s ease;
 }
-.match-chip:hover{transform:translate3d(0,-1px,0)}
+.match-chip:hover{transform:translateY(-1px)}
 
 .snow-ground-wrap{
   flex-shrink:0;
@@ -1039,8 +1013,6 @@ span.restored-seg:hover{filter:brightness(.95)}
   display:block;
   pointer-events:none;
   touch-action:none;
-  will-change:transform;
-  transform:translateZ(0);
 }
 
 .modal-backdrop{
@@ -1054,7 +1026,7 @@ span.restored-seg:hover{filter:brightness(.95)}
 }
 .modal-backdrop.open{display:flex}
 .modal-backdrop.open .modal{
-  animation:modalPop .16s var(--ease-120) both;
+  animation:modalPop .2s cubic-bezier(.22,1,.36,1) both;
 }
 .modal{
   width:100%;
@@ -1067,7 +1039,6 @@ span.restored-seg:hover{filter:brightness(.95)}
   display:flex;
   flex-direction:column;
   overflow:hidden;
-  will-change:transform,opacity;
 }
 .modal-head{
   display:flex;justify-content:space-between;align-items:center;
@@ -1116,10 +1087,9 @@ tr:last-child td{border-bottom:0}
   display:flex;
   flex-direction:column;
   gap:6px;
-  will-change:transform;
-  transition:border-color .13s ease,transform .13s var(--ease-120);
+  transition:border-color .15s ease,transform .15s ease;
 }
-.history-item:hover{border-color:var(--muted);transform:translate3d(0,-1px,0)}
+.history-item:hover{border-color:var(--muted);transform:translateY(-1px)}
 .history-meta{
   display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;
   font-size:.77rem;color:var(--muted);
@@ -1141,7 +1111,7 @@ footer{
   text-align:center;
   font-size:.85rem;
   color:var(--muted);
-  animation:fadeSlideUp .4s var(--ease-120) .14s both;
+  animation:fadeSlideUp .5s cubic-bezier(.22,1,.36,1) .19s both;
 }
 footer .creator{
   color:var(--text);
@@ -2775,7 +2745,7 @@ footer .creator{
   syncQuickToggles();
   loadActiveTab();
 
-  // 120Hz-smooth background snowfall + ground accumulation + interactive Snowman + realistic 4-legged Polar Bear chase
+  // Gentle background snowfall + ground accumulation + interactive Snowman + seamless upright Polar Bear chase
   (() => {
     const canvas = document.getElementById("snowCanvas");
     const groundCanvas = document.getElementById("snowGroundCanvas");
@@ -2855,7 +2825,7 @@ footer .creator{
 
     let bear = {
       active: false,
-      x: -75,
+      x: -70,
       speed: 234,
       runPhase: 0,
       roarTimer: 0,
@@ -3163,12 +3133,10 @@ footer .creator{
       }
     }
 
-    function smoothBins(dt) {
+    function smoothBins() {
       if (bins.length < 3) return;
-      const mix = Math.min(0.18, dt * 7.5);
       for (let i = 1; i < bins.length - 1; i++) {
-        const avg = (bins[i - 1] + bins[i + 1]) * 0.5;
-        bins[i] += (avg - bins[i]) * mix;
+        bins[i] = bins[i] * 0.86 + (bins[i - 1] + bins[i + 1]) * 0.07;
       }
     }
 
@@ -3534,309 +3502,277 @@ footer .creator{
       c.restore();
     }
 
-    // Realistic 4-legged (Quadruped) Polar Bear
     function drawPolarBear(c, groundY, dark) {
-      const gallop = bear.runPhase;
-      const heave = Math.max(0, Math.sin(gallop)) * 3.4;
-      const pitch = Math.cos(gallop) * 0.075;
+      const bounce = Math.abs(Math.sin(bear.runPhase)) * 3.8;
+      const tilt = 0.12 + Math.sin(bear.runPhase) * 0.04;
+      const stride = Math.sin(bear.runPhase);
+      const rimCol = dark ? "rgba(148, 163, 184, 0.75)" : "rgba(100, 116, 139, 0.52)";
       const isRoaring = bear.roarTimer > 0 || bear.speechTimer > 0;
-      const rimCol = dark ? "rgba(148, 163, 184, 0.82)" : "rgba(71, 85, 105, 0.56)";
 
-      const fNearSw = Math.sin(gallop);
-      const fFarSw = Math.sin(gallop + 0.65);
-      const hNearSw = Math.sin(gallop + Math.PI + 0.15);
-      const hFarSw = Math.sin(gallop + Math.PI + 0.78);
-
-      function furGrad(x, y, r, isFar) {
-        const g = c.createRadialGradient(x - 2, y - 3, 1, x, y, r);
+      function makeFurGrad(cx, cy, rOuter, isFar = false) {
+        const g = c.createRadialGradient(cx - 2, cy - 3, 1.5, cx, cy, rOuter);
         if (isFar) {
-          g.addColorStop(0, dark ? "#cbd5e1" : "#e2e8f0");
-          g.addColorStop(1, dark ? "#94a3b8" : "#cbd5e1");
+          g.addColorStop(0, dark ? "#e2e8f0" : "#f1f5f9");
+          g.addColorStop(1, dark ? "#94a3b8" : "#d8e1ec");
         } else {
           g.addColorStop(0, "#ffffff");
           g.addColorStop(0.68, "#f8fafc");
-          g.addColorStop(1, dark ? "#cbd5e1" : "#e2e8f0");
+          g.addColorStop(1, dark ? "#cbd5e1" : "#e6edf6");
         }
         return g;
       }
 
-      function drawFrontLeg(sx, sy, sw, isFar) {
-        const upperAng = sw * 0.52;
-        const bend = Math.max(0, -sw) * 0.48 + 0.12;
+      function drawBipedalLeg(lx, ly, ang, isFar) {
         c.save();
-        c.translate(sx, sy);
-        c.rotate(upperAng);
-
-        // Thick polar bear shoulder/upper forearm
+        c.translate(lx, ly);
+        c.rotate(ang);
         c.beginPath();
-        c.moveTo(-6.2, -3.5);
-        c.bezierCurveTo(-7.2, 4.0, -5.8, 9.5, -4.4, 12.2);
-        c.bezierCurveTo(-1.0, 13.4, 3.6, 13.0, 5.2, 10.6);
-        c.bezierCurveTo(6.4, 5.8, 6.6, 0.5, 5.4, -3.5);
-        c.closePath();
-        c.fillStyle = furGrad(0, 5, 13, isFar);
+        c.moveTo(-6.8, -4.0);
+        c.quadraticCurveTo(-7.6, 6.5, -5.8, 13.5);
+        c.quadraticCurveTo(-5.8, 17.5, -1.2, 17.5);
+        c.quadraticCurveTo(7.4, 17.5, 8.2, 14.8);
+        c.quadraticCurveTo(8.4, 12.0, 5.2, 11.2);
+        c.quadraticCurveTo(6.4, 4.5, 6.0, -4.0);
+        if (isFar) c.closePath();
+
+        c.fillStyle = makeFurGrad(0, 8, 16, isFar);
         c.fill();
         c.strokeStyle = rimCol;
-        c.lineWidth = 1.0;
+        c.lineWidth = 1.05;
+        c.lineCap = "round";
+        c.lineJoin = "round";
         c.stroke();
 
-        // Lower wrist + broad snow-shoe paw
-        c.translate(0.5, 11.2);
-        c.rotate(bend);
-        c.beginPath();
-        c.moveTo(-4.4, -1.5);
-        c.quadraticCurveTo(-5.0, 5.5, -4.6, 9.2);
-        c.quadraticCurveTo(-4.6, 11.8, -0.5, 11.8);
-        c.quadraticCurveTo(6.6, 11.8, 7.6, 9.4);
-        c.quadraticCurveTo(7.8, 6.8, 4.8, 5.8);
-        c.quadraticCurveTo(4.6, 1.5, 4.2, -1.5);
-        c.closePath();
-        c.fillStyle = furGrad(1, 5, 11, isFar);
-        c.fill();
-        c.strokeStyle = rimCol;
-        c.lineWidth = 1.0;
-        c.stroke();
-
-        // Subtle dark claws
         c.fillStyle = "#334155";
-        for (let t = 0; t < 3; t++) {
+        for (let t = 0; t < 4; t++) {
           c.beginPath();
-          c.ellipse(4.4 + t * 1.15, 11.1 - t * 0.28, 0.72, 0.95, 0.25, 0, Math.PI * 2);
+          c.ellipse(2.6 + t * 1.45, 16.8 - t * 0.25, 0.72, 1.05, 0.18, 0, Math.PI * 2);
           c.fill();
         }
         c.restore();
       }
 
-      function drawHindLeg(hx, hy, sw, isFar) {
-        const thighAng = sw * 0.48 - 0.14;
-        const hockBend = Math.max(0, sw) * 0.45 + 0.22;
+      function drawChubbyArm(ax, ay, ang, isFar) {
         c.save();
-        c.translate(hx, hy);
-        c.rotate(thighAng);
-
-        // Heavy rounded polar bear haunch/thigh
+        c.translate(ax, ay);
+        c.rotate(ang);
         c.beginPath();
-        c.moveTo(-7.8, -4.5);
-        c.bezierCurveTo(-9.4, 3.5, -7.2, 10.2, -4.8, 12.6);
-        c.bezierCurveTo(-1.4, 13.8, 3.2, 13.0, 5.0, 10.2);
-        c.bezierCurveTo(7.2, 5.2, 6.8, -1.0, 5.2, -4.5);
-        c.closePath();
-        c.fillStyle = furGrad(-1, 4, 15, isFar);
+        c.moveTo(-4.4, -3.5);
+        c.bezierCurveTo(-5.8, 3.5, -5.2, 11.0, -2.5, 13.8);
+        c.bezierCurveTo(-0.2, 16.0, 5.2, 15.2, 5.8, 11.8);
+        c.bezierCurveTo(6.6, 7.6, 5.2, 1.2, 3.8, -3.5);
+        if (isFar) c.closePath();
+
+        c.fillStyle = makeFurGrad(0, 5, 13, isFar);
         c.fill();
         c.strokeStyle = rimCol;
-        c.lineWidth = 1.0;
+        c.lineWidth = 1.05;
+        c.lineCap = "round";
+        c.lineJoin = "round";
         c.stroke();
 
-        // Hock + broad hind paw
-        c.translate(-0.6, 11.2);
-        c.rotate(hockBend);
-        c.beginPath();
-        c.moveTo(-4.4, -1.5);
-        c.quadraticCurveTo(-5.2, 5.2, -4.4, 9.2);
-        c.quadraticCurveTo(-4.2, 11.8, 0.2, 11.8);
-        c.quadraticCurveTo(6.8, 11.8, 7.6, 9.5);
-        c.quadraticCurveTo(7.6, 7.0, 4.4, 6.0);
-        c.quadraticCurveTo(4.6, 1.5, 4.2, -1.5);
-        c.closePath();
-        c.fillStyle = furGrad(1, 5, 11, isFar);
-        c.fill();
-        c.strokeStyle = rimCol;
-        c.lineWidth = 1.0;
-        c.stroke();
-
-        // Subtle dark claws
         c.fillStyle = "#334155";
         for (let t = 0; t < 3; t++) {
           c.beginPath();
-          c.ellipse(4.4 + t * 1.1, 11.1 - t * 0.28, 0.68, 0.92, 0.22, 0, Math.PI * 2);
+          c.ellipse(0.4 + t * 1.55, 14.3 - t * 0.4, 0.7, 1.1, 0.15, 0, Math.PI * 2);
           c.fill();
         }
         c.restore();
       }
 
-      // Ground contact shadow
-      const shadowScale = 1 - heave * 0.035;
       c.save();
-      c.fillStyle = dark ? "rgba(0,0,0,0.38)" : "rgba(15,23,42,0.15)";
+      c.fillStyle = dark ? "rgba(0,0,0,0.36)" : "rgba(15,23,42,0.14)";
       c.beginPath();
-      c.ellipse(bear.x + 2, groundY - 1, 31 * shadowScale, 4.4 * shadowScale, 0, 0, Math.PI * 2);
+      c.ellipse(bear.x, groundY - 1, 20, 4.0, 0, 0, Math.PI * 2);
       c.fill();
       c.restore();
 
       c.save();
-      c.translate(bear.x, groundY - 1 - heave);
-      c.rotate(pitch);
+      c.translate(bear.x, groundY - 1 - bounce);
+      c.rotate(tilt);
 
-      // 1) Far legs behind body
-      drawHindLeg(-18.5, -19.5, hFarSw, true);
-      drawFrontLeg(15.5, -19.5, fFarSw, true);
+      drawChubbyArm(10.0, -39.0, -0.75 - stride * 0.42, true);
+      drawBipedalLeg(4.8, -17.5, -stride * 0.48, true);
 
-      // 2) Short fluffy polar bear tail
       c.save();
-      c.fillStyle = furGrad(-32, -23.5, 7, false);
+      c.fillStyle = makeFurGrad(-16, -18, 6, true);
       c.strokeStyle = rimCol;
       c.lineWidth = 1.0;
       c.beginPath();
-      c.ellipse(-32.2, -23.4, 4.2, 3.2, -0.35, 0, Math.PI * 2);
+      c.arc(-17.5, -18.0, 3.4, 0, Math.PI * 2);
       c.fill();
       c.stroke();
       c.restore();
 
-      // 3) Far ear (slightly behind forehead)
       c.save();
-      c.fillStyle = furGrad(24.5, -35.8, 5, true);
+      c.fillStyle = makeFurGrad(9.0, -61.5, 5, true);
       c.strokeStyle = rimCol;
-      c.lineWidth = 0.95;
+      c.lineWidth = 1.0;
       c.beginPath();
-      c.arc(24.8, -35.6, 3.1, 0, Math.PI * 2);
+      c.arc(9.0, -61.5, 3.7, 0, Math.PI * 2);
       c.fill();
       c.stroke();
+      c.fillStyle = "#94a3b8";
+      c.beginPath();
+      c.arc(9.3, -61.3, 1.85, 0, Math.PI * 2);
+      c.fill();
       c.restore();
 
-      // 4) Main quadruped torso, heavy shoulder hump, long neck & streamlined head
       c.beginPath();
-      c.moveTo(-28.5, -24.5);
-      // Rump & back curve rising to muscular shoulder hump
-      c.bezierCurveTo(-22.0, -32.2, -10.5, -32.0, 1.5, -31.8);
-      c.bezierCurveTo(7.8, -31.8, 12.2, -34.2, 17.8, -34.2);
-      // Long polar bear neck curving into flat streamlined skull & snout
-      c.bezierCurveTo(22.2, -35.2, 26.8, -35.2, 30.8, -33.2);
-      c.bezierCurveTo(34.5, -31.4, 38.6, -29.6, 39.4, -27.2);
-      // Snout tip & jaw
-      if (isRoaring) {
-        c.bezierCurveTo(39.4, -25.4, 37.2, -24.6, 33.8, -24.6);
-        c.lineTo(31.2, -23.8);
-        c.lineTo(35.6, -21.8);
-        c.bezierCurveTo(35.0, -20.2, 31.8, -20.0, 27.5, -20.8);
-      } else {
-        c.bezierCurveTo(39.4, -24.8, 36.2, -23.0, 29.8, -22.2);
-      }
-      // Throat, deep chest & belly back to flank
-      c.bezierCurveTo(25.8, -21.0, 23.6, -16.8, 19.8, -14.2);
-      c.bezierCurveTo(13.5, -12.0, 3.0, -12.2, -8.5, -13.4);
-      c.bezierCurveTo(-18.5, -14.2, -27.5, -14.5, -30.5, -19.2);
-      c.bezierCurveTo(-31.6, -21.4, -30.5, -23.4, -28.5, -24.5);
+      c.moveTo(0.5, -64.0);
+      c.bezierCurveTo(-6.5, -64.0, -10.5, -58.5, -10.8, -48.5);
+      c.bezierCurveTo(-16.5, -40.5, -19.8, -25.5, -15.2, -15.0);
+      c.bezierCurveTo(-11.5, -9.2, 10.5, -8.8, 15.2, -15.2);
+      c.bezierCurveTo(19.2, -22.2, 17.2, -35.0, 11.4, -44.2);
+      c.bezierCurveTo(14.0, -48.2, 14.0, -56.5, 8.8, -61.5);
+      c.bezierCurveTo(6.2, -63.8, 3.5, -64.0, 0.5, -64.0);
       c.closePath();
 
-      const bodyGrad = c.createLinearGradient(0, -36, 0, -11);
+      const bodyGrad = c.createRadialGradient(2.5, -36, 4, 0, -30, 32);
       bodyGrad.addColorStop(0, "#ffffff");
-      bodyGrad.addColorStop(0.58, "#f8fafc");
-      bodyGrad.addColorStop(1, dark ? "#cbd5e1" : "#e2e8f0");
+      bodyGrad.addColorStop(0.62, "#f8fafc");
+      bodyGrad.addColorStop(1, dark ? "#cbd5e1" : "#e5ecf5");
       c.fillStyle = bodyGrad;
       c.fill();
 
-      // Soft Arctic shadow along belly & neck fold
       c.save();
       c.clip();
-      c.fillStyle = dark ? "rgba(148, 163, 184, 0.24)" : "rgba(148, 163, 184, 0.16)";
+      c.fillStyle = dark ? "rgba(148, 163, 184, 0.22)" : "rgba(148, 163, 184, 0.14)";
       c.beginPath();
-      c.ellipse(-2, -13.2, 26, 4.8, 0, 0, Math.PI * 2);
-      c.fill();
-      c.beginPath();
-      c.ellipse(21, -21.5, 6.5, 4.2, -0.45, 0, Math.PI * 2);
+      c.ellipse(0, -12.0, 16.5, 5.5, 0, 0, Math.PI * 2);
       c.fill();
       c.restore();
 
       c.strokeStyle = rimCol;
-      c.lineWidth = 1.1;
+      c.lineWidth = 1.05;
       c.lineCap = "round";
       c.lineJoin = "round";
+
+      c.beginPath();
+      c.moveTo(0.5, -64.0);
+      c.bezierCurveTo(-6.5, -64.0, -10.5, -58.5, -10.8, -48.5);
+      c.bezierCurveTo(-16.5, -40.5, -19.8, -25.5, -15.2, -15.0);
       c.stroke();
 
-      // Roaring mouth interior + canines + tongue
-      if (isRoaring) {
-        c.save();
-        c.fillStyle = "#4c0519";
-        c.beginPath();
-        c.moveTo(29.8, -23.6);
-        c.lineTo(36.6, -24.6);
-        c.lineTo(34.8, -21.8);
-        c.closePath();
-        c.fill();
-        c.fillStyle = "#fb7185";
-        c.beginPath();
-        c.ellipse(32.5, -22.2, 1.8, 0.85, -0.2, 0, Math.PI * 2);
-        c.fill();
-        c.fillStyle = "#ffffff";
-        c.beginPath();
-        c.moveTo(35.0, -24.6);
-        c.lineTo(35.6, -23.2);
-        c.lineTo(36.1, -24.6);
-        c.closePath();
-        c.fill();
-        c.restore();
-      } else {
-        c.save();
-        c.strokeStyle = "#475569";
-        c.lineWidth = 1.0;
-        c.lineCap = "round";
-        c.beginPath();
-        c.moveTo(30.4, -23.5);
-        c.quadraticCurveTo(34.5, -22.8, 37.6, -24.1);
-        c.stroke();
-        c.restore();
-      }
+      c.beginPath();
+      c.moveTo(2.0, -10.5);
+      c.bezierCurveTo(8.5, -10.2, 13.0, -12.2, 15.2, -15.2);
+      c.bezierCurveTo(19.2, -22.2, 17.2, -35.0, 11.4, -44.2);
+      c.bezierCurveTo(14.0, -48.2, 14.0, -56.5, 8.8, -61.5);
+      c.bezierCurveTo(6.2, -63.8, 3.5, -64.0, 0.5, -64.0);
+      c.stroke();
 
-      // Near rounded polar bear ear
+      drawBipedalLeg(-4.6, -17.5, stride * 0.48, false);
+
       c.save();
-      c.fillStyle = furGrad(20.5, -34.8, 5, false);
+      c.fillStyle = makeFurGrad(-7.0, -60.5, 5, false);
+      c.beginPath();
+      c.arc(-7.0, -60.5, 3.9, 0, Math.PI * 2);
+      c.fill();
       c.strokeStyle = rimCol;
       c.lineWidth = 1.0;
       c.beginPath();
-      c.arc(20.4, -34.6, 3.4, 0, Math.PI * 2);
-      c.fill();
+      c.arc(-7.0, -60.5, 3.9, Math.PI * 0.72, Math.PI * 1.98);
       c.stroke();
-      c.fillStyle = dark ? "#94a3b8" : "#cbd5e1";
+      c.fillStyle = "#94a3b8";
       c.beginPath();
-      c.arc(20.8, -34.4, 1.5, 0, Math.PI * 2);
+      c.arc(-6.8, -60.3, 1.9, 0, Math.PI * 2);
       c.fill();
       c.restore();
 
-      // Glossy black polar bear nose
-      c.save();
-      const noseGrad = c.createRadialGradient(38.0, -28.0, 0.4, 38.4, -27.2, 3.2);
+      const muzGrad = c.createRadialGradient(11.5, -50.2, 1.5, 10.5, -48.5, 9);
+      muzGrad.addColorStop(0, "#ffffff");
+      muzGrad.addColorStop(0.7, "#f8fafc");
+      muzGrad.addColorStop(1, dark ? "#cbd5e1" : "#e2e8f0");
+      c.fillStyle = muzGrad;
+      c.beginPath();
+      c.ellipse(10.8, -48.5, 7.6, 5.4, 0.05, 0, Math.PI * 2);
+      c.fill();
+      c.strokeStyle = dark ? "rgba(148,163,184,0.45)" : "rgba(148,163,184,0.35)";
+      c.lineWidth = 0.85;
+      c.beginPath();
+      c.ellipse(10.8, -48.5, 7.6, 5.4, 0.05, -0.35, Math.PI * 0.82);
+      c.stroke();
+
+      if (isRoaring) {
+        c.fillStyle = "#4c0519";
+        c.beginPath();
+        c.ellipse(11.4, -46.2, 4.1, 2.2, 0.05, 0, Math.PI * 2);
+        c.fill();
+        c.fillStyle = "#fb7185";
+        c.beginPath();
+        c.ellipse(11.4, -45.2, 2.3, 1.0, 0, 0, Math.PI * 2);
+        c.fill();
+      } else {
+        c.strokeStyle = "#334155";
+        c.lineWidth = 1.2;
+        c.lineCap = "round";
+        c.beginPath();
+        c.moveTo(6.5, -47.8);
+        c.quadraticCurveTo(10.8, -45.2, 15.5, -47.2);
+        c.stroke();
+      }
+
+      const noseGrad = c.createRadialGradient(14.6, -52.8, 0.5, 15.3, -51.8, 4.2);
       noseGrad.addColorStop(0, "#475569");
       noseGrad.addColorStop(0.55, "#1e293b");
       noseGrad.addColorStop(1, "#020617");
       c.fillStyle = noseGrad;
       c.beginPath();
-      c.ellipse(38.3, -27.2, 2.5, 1.85, -0.18, 0, Math.PI * 2);
+      c.ellipse(15.3, -51.8, 3.7, 2.4, -0.08, 0, Math.PI * 2);
       c.fill();
-      c.fillStyle = "rgba(255,255,255,0.65)";
+      c.fillStyle = "rgba(255,255,255,0.55)";
       c.beginPath();
-      c.ellipse(37.7, -27.9, 0.8, 0.42, -0.2, 0, Math.PI * 2);
+      c.ellipse(14.3, -52.8, 1.1, 0.55, -0.2, 0, Math.PI * 2);
       c.fill();
-      c.restore();
 
-      // Keen realistic bear eye
-      c.save();
+      c.fillStyle = "#ffffff";
+      c.strokeStyle = "rgba(100,116,139,0.5)";
+      c.lineWidth = 0.7;
+      c.beginPath();
+      c.ellipse(10.6, -56.4, 1.8, 2.25, 0, 0, Math.PI * 2);
+      c.fill();
+      c.stroke();
       c.fillStyle = "#0f172a";
       c.beginPath();
-      c.ellipse(27.8, -30.5, 1.55, 1.45, 0, 0, Math.PI * 2);
+      c.arc(11.1, -56.3, 1.0, 0, Math.PI * 2);
       c.fill();
       c.fillStyle = "#ffffff";
       c.beginPath();
-      c.arc(28.25, -30.95, 0.48, 0, Math.PI * 2);
+      c.arc(11.4, -56.7, 0.35, 0, Math.PI * 2);
       c.fill();
-      c.strokeStyle = "rgba(71,85,105,0.55)";
-      c.lineWidth = 0.9;
+
+      c.fillStyle = "#ffffff";
+      c.beginPath();
+      c.ellipse(5.6, -56.2, 2.05, 2.45, 0, 0, Math.PI * 2);
+      c.fill();
+      c.stroke();
+      c.fillStyle = "#0f172a";
+      c.beginPath();
+      c.arc(6.2, -56.1, 1.15, 0, Math.PI * 2);
+      c.fill();
+      c.fillStyle = "#ffffff";
+      c.beginPath();
+      c.arc(6.55, -56.55, 0.42, 0, Math.PI * 2);
+      c.fill();
+
+      c.strokeStyle = "#1e293b";
+      c.lineWidth = 1.25;
       c.lineCap = "round";
       c.beginPath();
-      c.moveTo(25.8, -32.2);
-      c.quadraticCurveTo(27.8, -32.8, 29.6, -31.8);
+      c.moveTo(3.6, -59.5);
+      c.quadraticCurveTo(5.4, -60.5, 7.4, -59.3);
+      c.moveTo(9.3, -59.5);
+      c.quadraticCurveTo(10.8, -60.6, 12.2, -59.4);
       c.stroke();
-      c.restore();
 
-      // 5) Near legs in front of body
-      drawHindLeg(-20.2, -19.2, hNearSw, false);
-      drawFrontLeg(13.8, -19.2, fNearSw, false);
+      drawChubbyArm(-6.5, -38.5, 0.20 + stride * 0.50, false);
 
       c.restore();
     }
 
     function drawSnowGround(dt, dark, now) {
       gCtx.clearRect(0, 0, gWidth, gHeight);
-      const step60 = dt * 60;
 
       if (!snowman.active && !bear.active) {
         for (let i = 0; i < bins.length; i++) {
@@ -3844,16 +3780,15 @@ footer .creator{
           bins[i] = Math.min(MAX_SNOW_H, bins[i] + dt * 1.72 * wave);
         }
       }
-      smoothBins(dt);
+      smoothBins();
 
       if (pointerClientX !== null && pointerClientY !== null && prevPointerX !== null && prevPointerY !== null && dt > 0) {
         const dx = pointerClientX - prevPointerX;
         const dy = pointerClientY - prevPointerY;
         const instantSpeed = Math.hypot(dx, dy) / dt;
-        const pAlpha = 1 - Math.exp(-16 * dt);
-        pointerSpeed = pointerSpeed + (instantSpeed - pointerSpeed) * pAlpha;
+        pointerSpeed = pointerSpeed * 0.55 + instantSpeed * 0.45;
       } else {
-        pointerSpeed *= Math.pow(0.6, step60);
+        pointerSpeed *= 0.6;
       }
       prevPointerX = pointerClientX;
       prevPointerY = pointerClientY;
@@ -3942,7 +3877,7 @@ footer .creator{
         snowman.x >= snowman.bearTriggerX
       ) {
         bear.active = true;
-        bear.x = -75;
+        bear.x = -58;
         bear.runPhase = 0;
         bear.roarTimer = 1.4;
         bear.speechText = BEAR_LINES[Math.floor(Math.random() * BEAR_LINES.length)];
@@ -3952,43 +3887,30 @@ footer .creator{
 
       if (bear.active) {
         bear.x += bear.speed * dt;
-        bear.runPhase += dt * 12.6;
+        bear.runPhase += dt * 15.0;
         if (bear.roarTimer > 0) bear.roarTimer = Math.max(0, bear.roarTimer - dt);
         if (bear.speechTimer > 0) {
           bear.speechTimer = Math.max(0, bear.speechTimer - dt);
-        } else if (bear.x > 60 && bear.x < gWidth - 60 && Math.random() < 0.9 * dt) {
+        } else if (bear.x > 60 && bear.x < gWidth - 60 && Math.random() < 0.015) {
           bear.speechText = BEAR_LINES[Math.floor(Math.random() * BEAR_LINES.length)];
           bear.speechTimer = 1.1;
           bear.roarTimer = 0.9;
         }
 
-        if (Math.random() < 28 * dt) {
-          spawnSweepPuff(bear.x - 18, baseY - 3, 1);
+        if (Math.random() < 0.6) {
+          spawnSweepPuff(bear.x - 14, baseY - 3, 1);
         }
-        if ((bear.roarTimer > 0 || Math.random() < 6 * dt) && bear.x > 10 && bear.x < gWidth) {
-          puffs.push({
-            x: bear.x + 39,
-            y: baseY - 26,
-            vx: 50 + Math.random() * 40,
-            vy: -12 - Math.random() * 14,
-            r: 1.4 + Math.random() * 1.4,
-            life: 0.28,
-            maxLife: 0.28
-          });
-        }
-
-        const bStart = clamp(Math.floor((bear.x - 24) / BIN_SIZE), 0, bins.length - 1);
-        const bEnd = clamp(Math.floor((bear.x + 26) / BIN_SIZE), 0, bins.length - 1);
-        const clearMul = Math.pow(0.65, step60);
+        const bStart = clamp(Math.floor((bear.x - 14) / BIN_SIZE), 0, bins.length - 1);
+        const bEnd = clamp(Math.floor((bear.x + 14) / BIN_SIZE), 0, bins.length - 1);
         for (let i = bStart; i <= bEnd; i++) {
-          bins[i] *= clearMul;
+          bins[i] *= 0.65;
           if (bins[i] < 0.25) bins[i] = 0;
         }
 
         if (snowman.active && !snowman.collapsed && !snowman.respawning) {
-          if (snowman.x >= bear.x - 24 && snowman.x <= bear.x + 34 && snowman.liftY < 46) {
+          if (Math.abs(bear.x - snowman.x) < 24 && snowman.liftY < 56) {
             triggerSnowmanCollapse(baseY);
-          } else if (!snowman.noticedBear && bear.x > -10) {
+          } else if (!snowman.noticedBear && bear.x > 4) {
             snowman.noticedBear = true;
             snowman.panicking = true;
             snowman.disturb = 0;
@@ -3999,7 +3921,7 @@ footer .creator{
           }
         }
 
-        if (bear.x > gWidth + 95) {
+        if (bear.x > gWidth + 80) {
           bear.active = false;
         }
       }
@@ -4042,7 +3964,7 @@ footer .creator{
           const p = snowman.respawnProgress;
           snowman.moundScale = Math.max(0, 1 - p * 1.25);
 
-          if (p < 0.85 && Math.random() < 36 * dt) {
+          if (p < 0.85 && Math.random() < 0.72) {
             const ang = Math.random() * Math.PI * 2;
             const dist = 16 + Math.random() * 18;
             puffs.push({
@@ -4099,14 +4021,13 @@ footer .creator{
             if (snowman.liftY < 10 && Math.abs(snowman.dragVx) > 60) {
               const idx = clamp(Math.floor(snowman.x / BIN_SIZE), 0, bins.length - 1);
               if (bins[idx] > 1.2) {
-                bins[idx] *= Math.pow(0.6, step60);
-                if (Math.random() < 28 * dt) spawnSweepPuff(snowman.x, baseY - 3, 2);
+                bins[idx] *= 0.6;
+                spawnSweepPuff(snowman.x, baseY - 3, 2);
               }
             }
           } else {
-            const dragDecay = Math.pow(0.8, step60);
-            snowman.dragVx *= dragDecay;
-            snowman.dragVy *= dragDecay;
+            snowman.dragVx *= 0.8;
+            snowman.dragVy *= 0.8;
 
             if (snowman.liftY > 0 || snowman.vy !== 0) {
               snowman.vy -= 720 * dt;
@@ -4152,14 +4073,14 @@ footer .creator{
 
           if (!snowman.isDragging) {
             if (snowman.panicking) {
-              const gap = bear.active ? snowman.x - (bear.x + 24) : 999;
+              const gap = bear.active ? snowman.x - bear.x : 999;
               const fleeSpeed = gap < 56 ? 292 : 254;
               snowman.x += fleeSpeed * dt;
               snowman.walkPhase += dt * 24;
-              if (snowman.speechTimer <= 0 && snowman.x < gWidth - 30 && Math.random() < 1.5 * dt) {
+              if (snowman.speechTimer <= 0 && snowman.x < gWidth - 30 && Math.random() < 0.025) {
                 setSpeech(PANIC_LINES[Math.floor(Math.random() * PANIC_LINES.length)], 1.0);
               }
-              if (Math.random() < 34 * dt) {
+              if (Math.random() < 0.72) {
                 spawnSweepPuff(snowman.x - 10, baseY - 3, 1);
               }
             } else {
@@ -4178,15 +4099,14 @@ footer .creator{
             const sweepTipX = snowman.panicking ? snowman.x + 12 : snowman.x + 20 + Math.sin(snowman.sweepAngle) * 5;
             const clearEndIdx = Math.min(bins.length - 1, Math.floor((sweepTipX + 10) / BIN_SIZE));
             const clearStartIdx = Math.max(0, clearEndIdx - 8);
-            const sweepMul = Math.pow(0.25, step60);
             let clearedAny = false;
             for (let i = clearStartIdx; i <= clearEndIdx; i++) {
               if (bins[i] > 0.6) clearedAny = true;
-              bins[i] *= sweepMul;
+              bins[i] *= 0.25;
               if (bins[i] < 0.25) bins[i] = 0;
             }
             for (let i = 0; i < clearStartIdx; i++) bins[i] = 0;
-            if (clearedAny && Math.random() < 36 * dt * moveFactor) {
+            if (clearedAny && Math.random() < 0.75 * moveFactor) {
               spawnSweepPuff(sweepTipX, gHeight - 5, 2);
             }
           }
@@ -4208,7 +4128,7 @@ footer .creator{
       }
 
       if (!snowman.active && bear.active) {
-        for (let i = 0; i < Math.min(bins.length, Math.floor((bear.x + 24) / BIN_SIZE)); i++) {
+        for (let i = 0; i < Math.min(bins.length, Math.floor(bear.x / BIN_SIZE)); i++) {
           bins[i] = 0;
         }
       }
@@ -4250,8 +4170,11 @@ footer .creator{
           grad.addColorStop(1, "#93c5fd");
         }
         gCtx.fillStyle = grad;
+        gCtx.shadowColor = dark ? "rgba(186, 230, 253, 0.45)" : "rgba(56, 189, 248, 0.35)";
+        gCtx.shadowBlur = 5;
         gCtx.fill();
 
+        gCtx.shadowBlur = 0;
         gCtx.lineWidth = 1.4;
         gCtx.strokeStyle = dark ? "rgba(255,255,255,0.85)" : "rgba(56, 189, 248, 0.72)";
         gCtx.stroke();
@@ -4284,7 +4207,7 @@ footer .creator{
       if (bear.active) {
         drawPolarBear(gCtx, baseY, dark);
         if (bear.speechTimer > 0 && bear.speechText) {
-          drawSpeechBubble(gCtx, bear.x + 26, baseY - 50, bear.speechText, dark, "#ef4444");
+          drawSpeechBubble(gCtx, bear.x + 8, baseY - 72, bear.speechText, dark, "#ef4444");
         }
       }
 
@@ -4605,7 +4528,7 @@ footer .creator{
     function tick(now) {
       if (motionQuery.matches) return;
       if (!lastTime) lastTime = now;
-      const dt = Math.min(0.033, Math.max(0.0005, (now - lastTime) / 1000));
+      const dt = Math.min(0.05, (now - lastTime) / 1000);
       lastTime = now;
 
       updateGroundRect();
@@ -4613,6 +4536,10 @@ footer .creator{
       const dark = isDarkThemeActive();
       const fillColor = dark ? "#ffffff" : "#7dd3fc";
       const crystalColor = dark ? "#e0f2fe" : "#38bdf8";
+      const glowColor = dark ? "rgba(186, 230, 253, 0.55)" : "rgba(14, 165, 233, 0.35)";
+
+      ctx.shadowColor = glowColor;
+      ctx.shadowBlur = dark ? 6 : 4;
 
       const t = now * 0.001;
       const groundLandY = gBottom > 0 ? gBottom - 3 : height - 20;
@@ -4672,5 +4599,3 @@ footer .creator{
 </script>
 </body>
 </html>
-```
-github.com
