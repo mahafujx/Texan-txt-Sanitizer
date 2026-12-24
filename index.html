@@ -959,7 +959,7 @@ span.restored-seg:hover{filter:brightness(.95)}
   left:0;
   bottom:0;
   width:100%;
-  height:130px;
+  height:165px;
   display:block;
   pointer-events:none;
   touch-action:none;
@@ -2637,7 +2637,7 @@ footer .creator{
     let width = 0;
     let height = 0;
     let gWidth = 0;
-    let gHeight = 130;
+    let gHeight = 165;
     let gLeft = 0;
     let gTop = 0;
     let gBottom = 0;
@@ -2646,7 +2646,6 @@ footer .creator{
     let rafId = null;
     let lastTime = 0;
 
-    // Pointer tracking & drag state
     let pointerClientX = null;
     let pointerClientY = null;
     let prevPointerX = null;
@@ -2668,7 +2667,7 @@ footer .creator{
       x: -50,
       liftY: 0,
       vy: 0,
-      speed: 145,
+      speed: 92,
       sweepAngle: 0,
       walkPhase: 0,
       lookBlend: 0,
@@ -2700,6 +2699,21 @@ footer .creator{
       return Math.max(min, Math.min(max, v));
     }
 
+    function roundRectPath(c, x, y, w, h, r) {
+      const rr = Math.min(r, Math.abs(w) / 2, Math.abs(h) / 2);
+      c.beginPath();
+      c.moveTo(x + rr, y);
+      c.lineTo(x + w - rr, y);
+      c.quadraticCurveTo(x + w, y, x + w, y + rr);
+      c.lineTo(x + w, y + h - rr);
+      c.quadraticCurveTo(x + w, y + h, x + w - rr, y + h);
+      c.lineTo(x + rr, y + h);
+      c.quadraticCurveTo(x, y + h, x, y + h - rr);
+      c.lineTo(x, y + rr);
+      c.quadraticCurveTo(x, y, x + rr, y);
+      c.closePath();
+    }
+
     function setSpeech(text, duration = 1.4) {
       snowman.speechText = text;
       snowman.speechTimer = duration;
@@ -2707,74 +2721,75 @@ footer .creator{
 
     function hitTestSnowman(clientX, clientY, generous = false) {
       if (!snowman.active || clientX === null || clientY === null) return false;
+      updateGroundRect();
       const baseY = gHeight - 1;
       const localX = clientX - gLeft;
       const localY = clientY - gTop;
       const smCenterY = baseY - 1 - snowman.liftY - 26;
-      const padX = generous ? 34 : 26;
-      const padY = generous ? 38 : 30;
+      const padX = generous ? 38 : 30;
+      const padY = generous ? 42 : 34;
       return Math.abs(localX - snowman.x) <= padX && Math.abs(localY - smCenterY) <= padY;
     }
 
     function triggerWhack(targetLocalX, targetLocalY) {
-      snowman.whackTimer = 0.62;
-      snowman.angryCooldown = 2.0;
-      snowman.disturb = 45;
+      snowman.whackTimer = 0.65;
+      snowman.angryCooldown = 2.1;
+      snowman.disturb = 40;
       snowman.whackDir = targetLocalX >= snowman.x ? 1 : -1;
 
       if (snowman.isDragging) {
         snowman.isDragging = false;
         document.body.style.userSelect = "";
-        snowman.vy = Math.max(snowman.vy, 145);
+        snowman.vy = Math.max(snowman.vy, 160);
         snowman.liftY = Math.max(snowman.liftY, 4);
       } else {
-        snowman.vy = Math.max(snowman.vy, 110);
+        snowman.vy = Math.max(snowman.vy, 120);
       }
 
       const baseY = gHeight - 1;
-      const hitX = clamp(targetLocalX, snowman.x - 42, snowman.x + 42);
-      const hitY = clamp(targetLocalY, baseY - snowman.liftY - 58, baseY - 6);
+      const hitX = clamp(targetLocalX, snowman.x - 45, snowman.x + 45);
+      const hitY = clamp(targetLocalY, baseY - snowman.liftY - 62, baseY - 6);
       bonkEffects.push({
         x: hitX,
         y: hitY,
-        life: 0.55,
-        maxLife: 0.55,
+        life: 0.6,
+        maxLife: 0.6,
         label: "BONK!"
       });
-      for (let i = 0; i < 6; i++) {
-        const ang = (Math.PI * 2 * i) / 6 + Math.random() * 0.4;
-        const spd = 45 + Math.random() * 55;
+      for (let i = 0; i < 7; i++) {
+        const ang = (Math.PI * 2 * i) / 7 + Math.random() * 0.4;
+        const spd = 48 + Math.random() * 58;
         puffs.push({
           x: hitX,
           y: hitY,
           vx: Math.cos(ang) * spd,
-          vy: Math.sin(ang) * spd - 20,
+          vy: Math.sin(ang) * spd - 22,
           r: 1.8 + Math.random() * 2,
-          life: 0.45,
-          maxLife: 0.45
+          life: 0.48,
+          maxLife: 0.48
         });
       }
       setSpeech(BONK_LINES[Math.floor(Math.random() * BONK_LINES.length)], 1.6);
     }
 
-    window.addEventListener("pointermove", e => {
-      pointerClientX = e.clientX;
-      pointerClientY = e.clientY;
-    }, { passive: true });
+    function handleMove(clientX, clientY) {
+      pointerClientX = clientX;
+      pointerClientY = clientY;
+    }
 
-    window.addEventListener("pointerdown", e => {
-      pointerClientX = e.clientX;
-      pointerClientY = e.clientY;
+    function handleStart(clientX, clientY, isTouch, originalEvent) {
+      pointerClientX = clientX;
+      pointerClientY = clientY;
       if (!snowman.active) return;
-      if (!hitTestSnowman(e.clientX, e.clientY, true)) return;
+      if (!hitTestSnowman(clientX, clientY, true)) return;
 
-      e.preventDefault();
+      if (originalEvent && originalEvent.cancelable) originalEvent.preventDefault();
       const baseY = gHeight - 1;
-      const localX = e.clientX - gLeft;
-      const localY = e.clientY - gTop;
+      const localX = clientX - gLeft;
+      const localY = clientY - gTop;
 
       snowman.disturb = Math.min(100, snowman.disturb + 28);
-      if (snowman.disturb >= 80 && snowman.whackTimer <= 0) {
+      if (snowman.disturb >= 78 && snowman.whackTimer <= 0) {
         triggerWhack(localX, localY);
         return;
       }
@@ -2785,13 +2800,13 @@ footer .creator{
       snowman.vy = 0;
       document.body.style.userSelect = "none";
 
-      if (e.pointerType !== "mouse") {
-        touchHoldUntil = performance.now() + 2400;
+      if (isTouch) {
+        touchHoldUntil = performance.now() + 2600;
       }
-      if (snowman.disturb >= 42 && snowman.speechTimer <= 0) {
+      if (snowman.disturb >= 40 && snowman.speechTimer <= 0) {
         setSpeech(WARN_LINES[Math.floor(Math.random() * WARN_LINES.length)], 1.0);
       }
-    });
+    }
 
     function releaseDrag() {
       if (!snowman.isDragging) return;
@@ -2799,9 +2814,28 @@ footer .creator{
       document.body.style.userSelect = "";
     }
 
-    window.addEventListener("pointerup", releaseDrag);
-    window.addEventListener("pointercancel", releaseDrag);
-    window.addEventListener("mouseleave", () => {
+    window.addEventListener("mousemove", e => handleMove(e.clientX, e.clientY), { passive: true });
+    window.addEventListener("mousedown", e => {
+      if (e.button !== 0) return;
+      handleStart(e.clientX, e.clientY, false, e);
+    });
+    window.addEventListener("mouseup", releaseDrag);
+
+    window.addEventListener("touchstart", e => {
+      if (!e.touches || !e.touches.length) return;
+      const t = e.touches[0];
+      handleStart(t.clientX, t.clientY, true, e);
+    }, { passive: false });
+    window.addEventListener("touchmove", e => {
+      if (!e.touches || !e.touches.length) return;
+      const t = e.touches[0];
+      handleMove(t.clientX, t.clientY);
+      if (snowman.isDragging && e.cancelable) e.preventDefault();
+    }, { passive: false });
+    window.addEventListener("touchend", releaseDrag);
+    window.addEventListener("touchcancel", releaseDrag);
+
+    document.addEventListener("mouseleave", () => {
       pointerClientX = null;
       pointerClientY = null;
       releaseDrag();
@@ -2849,14 +2883,17 @@ footer .creator{
 
       const gRect = updateGroundRect();
       gWidth = Math.max(120, Math.round(gRect.width));
-      gHeight = Math.max(110, Math.round(gRect.height || 130));
+      gHeight = Math.max(120, Math.round(gRect.height || 165));
       groundCanvas.width = Math.floor(gWidth * dpr);
       groundCanvas.height = Math.floor(gHeight * dpr);
       gCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
 
       const numBins = Math.max(20, Math.ceil(gWidth / BIN_SIZE) + 1);
       if (!bins.length) {
-        bins = new Array(numBins).fill(0);
+        bins = new Array(numBins);
+        for (let i = 0; i < numBins; i++) {
+          bins[i] = 7.4 + 1.2 * Math.sin(i * 0.25);
+        }
       } else if (bins.length !== numBins) {
         const nextBins = new Array(numBins).fill(0);
         for (let i = 0; i < numBins; i++) {
@@ -2938,8 +2975,7 @@ footer .creator{
       c.fillStyle = dark ? "#1e293b" : "#ffffff";
       c.strokeStyle = dark ? "#f6c815" : "#0f172a";
       c.lineWidth = 1.4;
-      c.beginPath();
-      c.roundRect(bx, by, w, h, 8);
+      roundRectPath(c, bx, by, w, h, 8);
       c.fill();
       c.stroke();
 
@@ -2978,7 +3014,7 @@ footer .creator{
       c.beginPath();
       const spikes = 10;
       for (let i = 0; i < spikes * 2; i++) {
-        const r = i % 2 === 0 ? 18 : 9;
+        const r = i % 2 === 0 ? 19 : 9.5;
         const a = (i * Math.PI) / spikes;
         const px = Math.cos(a) * r;
         const py = Math.sin(a) * r;
@@ -3003,12 +3039,11 @@ footer .creator{
       if (!snowman.active) {
         for (let i = 0; i < bins.length; i++) {
           const wave = 0.75 + 0.35 * Math.sin(i * 0.23) + 0.2 * Math.cos(i * 0.51);
-          bins[i] = Math.min(MAX_SNOW_H, bins[i] + dt * 1.15 * wave);
+          bins[i] = Math.min(MAX_SNOW_H, bins[i] + dt * 1.45 * wave);
         }
       }
       smoothBins();
 
-      // Pointer speed calculation
       if (pointerClientX !== null && pointerClientY !== null && prevPointerX !== null && prevPointerY !== null && dt > 0) {
         const dx = pointerClientX - prevPointerX;
         const dy = pointerClientY - prevPointerY;
@@ -3020,13 +3055,12 @@ footer .creator{
       prevPointerX = pointerClientX;
       prevPointerY = pointerClientY;
 
-      // Summon Snowman when enough snow accumulates
       if (!snowman.active && bins.length) {
         let sum = 0;
         for (let i = 0; i < bins.length; i++) sum += bins[i];
-        if (sum / bins.length >= 10.5) {
+        if (sum / bins.length >= 9.5) {
           snowman.active = true;
-          snowman.x = -38;
+          snowman.x = -34;
           snowman.liftY = 0;
           snowman.vy = 0;
           snowman.walkPhase = 0;
@@ -3077,12 +3111,11 @@ footer .creator{
         if (snowman.angryCooldown > 0) snowman.angryCooldown = Math.max(0, snowman.angryCooldown - dt);
         if (snowman.speechTimer > 0) snowman.speechTimer = Math.max(0, snowman.speechTimer - dt);
 
-        // Dragging / shaking / poking builds disturb level
         if (snowman.isDragging) {
           const oldX = snowman.x;
           const oldLift = snowman.liftY;
           const targetX = clamp(localX - snowman.dragOffsetX, 18, gWidth - 18);
-          const targetLift = clamp((baseY - 1) - (localY - snowman.dragOffsetY), 0, 62);
+          const targetLift = clamp((baseY - 1) - (localY - snowman.dragOffsetY), 0, 95);
 
           snowman.dragVx = dt > 0 ? (targetX - oldX) / dt : 0;
           snowman.dragVy = dt > 0 ? (targetLift - oldLift) / dt : 0;
@@ -3091,13 +3124,12 @@ footer .creator{
           snowman.vy = 0;
 
           const dragSpeed = Math.hypot(snowman.dragVx, snowman.dragVy);
-          if (dragSpeed > 260) {
-            snowman.disturb = Math.min(100, snowman.disturb + dt * (dragSpeed / 11));
+          if (dragSpeed > 230) {
+            snowman.disturb = Math.min(100, snowman.disturb + dt * (dragSpeed / 10));
           } else {
             snowman.disturb = Math.min(100, snowman.disturb + dt * 12);
           }
 
-          // Scatter snow puffs when dragged close to snow ground
           if (snowman.liftY < 10 && Math.abs(snowman.dragVx) > 60) {
             const idx = clamp(Math.floor(snowman.x / BIN_SIZE), 0, bins.length - 1);
             if (bins[idx] > 1.2) {
@@ -3109,7 +3141,6 @@ footer .creator{
           snowman.dragVx *= 0.8;
           snowman.dragVy *= 0.8;
 
-          // Gravity & bounce when released from air
           if (snowman.liftY > 0 || snowman.vy !== 0) {
             snowman.vy -= 720 * dt;
             snowman.liftY += snowman.vy * dt;
@@ -3125,23 +3156,21 @@ footer .creator{
           }
 
           if (hoveredNow) {
-            if (pointerSpeed > 320) {
-              snowman.disturb = Math.min(100, snowman.disturb + dt * 42);
+            if (pointerSpeed > 280) {
+              snowman.disturb = Math.min(100, snowman.disturb + dt * 45);
             } else {
-              snowman.disturb = Math.min(100, snowman.disturb + dt * 8);
+              snowman.disturb = Math.min(100, snowman.disturb + dt * 9);
             }
           } else {
             snowman.disturb = Math.max(0, snowman.disturb - dt * 18);
           }
         }
 
-        // Warning bubble when getting annoyed
-        if (snowman.disturb >= 48 && snowman.disturb < 80 && snowman.speechTimer <= 0 && snowman.whackTimer <= 0) {
+        if (snowman.disturb >= 42 && snowman.disturb < 78 && snowman.speechTimer <= 0 && snowman.whackTimer <= 0) {
           setSpeech(WARN_LINES[Math.floor(Math.random() * WARN_LINES.length)], 0.9);
         }
 
-        // Trigger Broom Whack if disturbed too much!
-        if (snowman.disturb >= 80 && snowman.whackTimer <= 0) {
+        if (snowman.disturb >= 78 && snowman.whackTimer <= 0) {
           triggerWhack(localX, localY);
         }
 
@@ -3153,12 +3182,11 @@ footer .creator{
         if (!snowman.isDragging) {
           const moveFactor = Math.max(0, 1 - snowman.lookBlend);
           snowman.x += snowman.speed * dt * moveFactor;
-          snowman.walkPhase += dt * 11 * moveFactor;
+          snowman.walkPhase += dt * 10 * moveFactor;
         }
         snowman.smilePhase += dt * 5.2;
         snowman.sweepAngle = lerp(Math.sin(snowman.walkPhase * 1.2) * 0.42, -0.15, snowman.lookBlend);
 
-        // Sweeping snow when walking
         if (!snowman.isDragging && snowman.lookBlend < 0.85 && snowman.liftY < 6) {
           const moveFactor = 1 - snowman.lookBlend;
           const sweepTipX = snowman.x + 20 + Math.sin(snowman.sweepAngle) * 5;
@@ -3188,7 +3216,6 @@ footer .creator{
         groundCanvas.style.cursor = "default";
       }
 
-      // Draw accumulated snowdrift
       let maxH = 0;
       for (let i = 0; i < bins.length; i++) {
         if (bins[i] > maxH) maxH = bins[i];
@@ -3237,7 +3264,6 @@ footer .creator{
         gCtx.restore();
       }
 
-      // Draw swept/impact snow puffs
       for (let i = puffs.length - 1; i >= 0; i--) {
         const p = puffs[i];
         p.x += p.vx * dt;
@@ -3257,7 +3283,6 @@ footer .creator{
         gCtx.restore();
       }
 
-      // Draw Snowman + speech bubble
       if (snowman.active) {
         drawSnowman(gCtx, baseY, eyeFollowX, eyeFollowY, dark);
         if (snowman.speechTimer > 0 && snowman.speechText) {
@@ -3265,7 +3290,6 @@ footer .creator{
         }
       }
 
-      // Draw comic BONK effects
       for (let i = bonkEffects.length - 1; i >= 0; i--) {
         const ef = bonkEffects[i];
         ef.life -= dt;
@@ -3279,7 +3303,7 @@ footer .creator{
 
     function drawSnowman(c, groundY, eyeFollowX, eyeFollowY, dark) {
       const f = snowman.lookBlend;
-      const isAngry = snowman.whackTimer > 0 || snowman.angryCooldown > 0 || snowman.disturb >= 52;
+      const isAngry = snowman.whackTimer > 0 || snowman.angryCooldown > 0 || snowman.disturb >= 48;
       const isSurprised = snowman.isDragging && snowman.liftY > 8 && !isAngry;
 
       const walkBob = Math.abs(Math.sin(snowman.walkPhase)) * 2.8;
@@ -3290,14 +3314,13 @@ footer .creator{
       if (snowman.isDragging) {
         tilt = clamp(snowman.dragVx * 0.0007, -0.32, 0.32);
       } else if (snowman.whackTimer > 0) {
-        const wp = 1 - snowman.whackTimer / 0.62;
+        const wp = 1 - snowman.whackTimer / 0.65;
         tilt = Math.sin(wp * Math.PI * 2) * 0.16 * snowman.whackDir;
       }
 
       const strokeCol = dark ? "#94a3b8" : "#64748b";
-      const shadowScale = clamp(1 - snowman.liftY / 85, 0.35, 1);
+      const shadowScale = clamp(1 - snowman.liftY / 110, 0.32, 1);
 
-      // Ground shadow stays on the ground even when snowman is lifted!
       c.save();
       c.fillStyle = dark ? `rgba(0,0,0,${0.35 * shadowScale})` : `rgba(15,23,42,${0.14 * shadowScale})`;
       c.beginPath();
@@ -3309,19 +3332,17 @@ footer .creator{
       c.translate(snowman.x, groundY - 1 - snowman.liftY - bob);
       c.rotate(tilt);
 
-      // Broom / Sweeper (swings violently during whack!)
       let broomAngle = lerp(0.28 + snowman.sweepAngle, -0.06, f);
       let broomPivotX = lerp(6, 9, f);
       let broomPivotY = -21;
       if (snowman.whackTimer > 0) {
-        const wp = 1 - snowman.whackTimer / 0.62;
+        const wp = 1 - snowman.whackTimer / 0.65;
         broomPivotX = 8 * snowman.whackDir;
         broomPivotY = -23;
         if (wp < 0.3) {
           broomAngle = lerp(-0.1, -1.65 * snowman.whackDir, wp / 0.3);
         } else if (wp < 0.6) {
           broomAngle = lerp(-1.65 * snowman.whackDir, 1.55 * snowman.whackDir, (wp - 0.3) / 0.3);
-          // Motion whoosh lines
           c.save();
           c.strokeStyle = dark ? "rgba(253, 224, 71, 0.85)" : "rgba(234, 179, 8, 0.85)";
           c.lineWidth = 2;
@@ -3358,7 +3379,6 @@ footer .creator{
       c.stroke();
       c.restore();
 
-      // Left twig arm (waves happily when smiling, flails when dragged, clenches when angry!)
       if (f > 0.15) {
         c.save();
         c.globalAlpha = Math.min(1, f * 1.25);
@@ -3379,7 +3399,6 @@ footer .creator{
         c.restore();
       }
 
-      // Bottom snowball
       c.fillStyle = "#ffffff";
       c.strokeStyle = strokeCol;
       c.lineWidth = 1.25;
@@ -3388,23 +3407,19 @@ footer .creator{
       c.fill();
       c.stroke();
 
-      // Middle snowball
       c.beginPath();
       c.arc(0, -25, 8, 0, Math.PI * 2);
       c.fill();
       c.stroke();
 
-      // Coal buttons
       c.fillStyle = "#1e293b";
       c.beginPath();
       c.arc(lerp(2.0, 0, f), -26.5, 1.15, 0, Math.PI * 2);
       c.arc(lerp(2.4, 0, f), -22.5, 1.15, 0, Math.PI * 2);
       c.fill();
 
-      // Red scarf + fluttering tail (reacts to drag velocity too!)
       c.fillStyle = "#dc2626";
-      c.beginPath();
-      c.roundRect(-7, -33.2, 14, 3.6, 1.8);
+      roundRectPath(c, -7, -33.2, 14, 3.6, 1.8);
       c.fill();
       const dragTail = snowman.isDragging ? clamp(-snowman.dragVx * 0.015, -6, 6) : 0;
       const tailWave = Math.sin((snowman.walkPhase + snowman.smilePhase * 0.5) * 1.4) * 2.5 + dragTail;
@@ -3416,7 +3431,6 @@ footer .creator{
       c.closePath();
       c.fill();
 
-      // Head snowball
       c.fillStyle = "#ffffff";
       c.strokeStyle = strokeCol;
       c.lineWidth = 1.2;
@@ -3425,7 +3439,6 @@ footer .creator{
       c.fill();
       c.stroke();
 
-      // Cheeks (rosy when smiling, redder when angry)
       if (f > 0.1) {
         c.save();
         c.globalAlpha = (isAngry ? 0.65 : 0.45) * f;
@@ -3437,7 +3450,6 @@ footer .creator{
         c.restore();
       }
 
-      // Eyes
       const lx = lerp(1.2, -2.25, f) + eyeFollowX * 0.45 * f;
       const rx = lerp(4.1, 2.25, f) + eyeFollowX * 0.45 * f;
       const ey = lerp(-39.0, -39.5, f) + eyeFollowY * 0.35 * f;
@@ -3460,7 +3472,6 @@ footer .creator{
         c.globalAlpha = 1;
       }
 
-      // Angry V-eyebrows
       if (isAngry && f > 0.2) {
         c.save();
         c.strokeStyle = "#0f172a";
@@ -3475,7 +3486,6 @@ footer .creator{
         c.restore();
       }
 
-      // Carrot nose
       c.fillStyle = "#f97316";
       c.beginPath();
       c.moveTo(lerp(3.5, -0.8, f), lerp(-37.3, -37.9, f));
@@ -3484,7 +3494,6 @@ footer .creator{
       c.closePath();
       c.fill();
 
-      // Mouth: Angry frown / Surprised "O" / Happy Smile!
       if (f > 0.2) {
         c.save();
         c.globalAlpha = Math.min(1, (f - 0.2) / 0.6);
@@ -3492,17 +3501,14 @@ footer .creator{
         c.lineWidth = 1.25;
         c.lineCap = "round";
         if (isAngry) {
-          // Grumpy frown
           c.beginPath();
           c.arc(0, -32.2, 2.4, 1.18 * Math.PI, 1.82 * Math.PI);
           c.stroke();
         } else if (isSurprised) {
-          // Cute surprised "O" mouth when lifted in the air
           c.beginPath();
           c.arc(0, -34.2, 1.35, 0, Math.PI * 2);
           c.stroke();
         } else {
-          // Big happy smile
           c.beginPath();
           c.arc(0, -35.8, 2.75, 0.16 * Math.PI, 0.84 * Math.PI);
           c.stroke();
@@ -3510,18 +3516,14 @@ footer .creator{
         c.restore();
       }
 
-      // Cute top hat with Texan yellow band
       c.fillStyle = "#111827";
-      c.beginPath();
-      c.roundRect(-7.8, -44.6, 15.6, 2.3, 1.1);
+      roundRectPath(c, -7.8, -44.6, 15.6, 2.3, 1.1);
       c.fill();
-      c.beginPath();
-      c.roundRect(-5, -51.9, 10, 7.6, 1.5);
+      roundRectPath(c, -5, -51.9, 10, 7.6, 1.5);
       c.fill();
       c.fillStyle = "#f6c815";
       c.fillRect(-5, -46.1, 10, 1.6);
 
-      // Right twig arm reaching to broom
       c.strokeStyle = "#78350f";
       c.lineWidth = 1.6;
       c.beginPath();
