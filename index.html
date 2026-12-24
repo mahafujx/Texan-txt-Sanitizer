@@ -685,16 +685,46 @@ select.select:hover{
   align-items:center;
   gap:6px;
   margin-top:14px;
-  overflow-x:auto;
-  padding-bottom:2px;
+  min-width:0;
+  max-width:100%;
   animation:fadeSlideUp .42s cubic-bezier(.22,1,.36,1) .09s both;
   transition:margin-top .22s ease;
 }
+.doc-tabs-list{
+  display:flex;
+  align-items:center;
+  gap:6px;
+  flex:0 1 auto;
+  min-width:0;
+  overflow-x:auto;
+  overflow-y:hidden;
+  padding-bottom:2px;
+  scrollbar-width:thin;
+  scrollbar-color:var(--line) transparent;
+}
+.doc-tabs-list::-webkit-scrollbar{
+  height:5px;
+}
+.doc-tabs-list::-webkit-scrollbar-track{
+  background:transparent;
+}
+.doc-tabs-list::-webkit-scrollbar-thumb{
+  background:var(--line);
+  border-radius:999px;
+}
+.doc-tabs-list::-webkit-scrollbar-thumb:hover{
+  background:var(--muted);
+}
+#addTabBtn{
+  flex-shrink:0;
+  white-space:nowrap;
+}
 .doc-tab{
+  flex-shrink:0;
   display:inline-flex;
   align-items:center;
-  gap:7px;
-  padding:6px 12px;
+  gap:6px;
+  padding:6px 10px 6px 12px;
   border:1px solid var(--line);
   border-bottom:2px solid transparent;
   background:var(--surface-2);
@@ -712,12 +742,32 @@ select.select:hover{
   color:var(--text);
   border-bottom:3px solid var(--accent);
 }
+.doc-tab .rename-tab,
 .doc-tab .close-tab{
-  border:0;background:transparent;padding:0 3px;border-radius:4px;
+  border:0;background:transparent;padding:2px 3px;border-radius:4px;
   color:var(--muted);cursor:pointer;font-size:.9rem;line-height:1;
-  transition:background-color .12s ease,color .12s ease;
+  display:inline-flex;align-items:center;justify-content:center;
+  transition:background-color .12s ease,color .12s ease,opacity .15s ease;
 }
-.doc-tab .close-tab:hover{background:var(--line);color:var(--text)}
+.doc-tab .rename-tab svg{
+  width:12px;height:12px;display:block;
+}
+.doc-tab .rename-tab:hover{background:var(--line);color:var(--text)}
+.doc-tab .close-tab:hover{background:rgba(220,38,38,.14);color:var(--danger)}
+.doc-tab-rename-input{
+  width:112px;
+  min-width:72px;
+  max-width:170px;
+  padding:1px 6px;
+  border:1px solid var(--accent);
+  border-radius:5px;
+  background:var(--surface);
+  color:var(--text);
+  font-size:.82rem;
+  font-weight:600;
+  line-height:1.3;
+  outline:none;
+}
 
 .find-bar{
   flex-shrink:0;
@@ -1203,7 +1253,10 @@ footer .creator{
     </div>
   </div>
 
-  <div class="doc-tabs-bar" id="docTabsBar"></div>
+  <div class="doc-tabs-bar" id="docTabsBar">
+    <div class="doc-tabs-list" id="docTabsList"></div>
+    <button type="button" class="btn btn-sm" id="addTabBtn">+ New Tab</button>
+  </div>
 
   <div class="find-bar" id="findBar">
     <input type="text" id="findInput" placeholder="Find in input...">
@@ -1618,7 +1671,8 @@ footer .creator{
   const out = document.getElementById("out");
   const outputPane = document.getElementById("outputPane");
   const presetTabsEl = document.getElementById("presetTabs");
-  const docTabsBar = document.getElementById("docTabsBar");
+  const docTabsList = document.getElementById("docTabsList");
+  const addTabBtn = document.getElementById("addTabBtn");
   const quickRemoveHashStar = document.getElementById("quickRemoveHashStar");
   const quickRemoveEmojis = document.getElementById("quickRemoveEmojis");
   const quickCleanSpaces = document.getElementById("quickCleanSpaces");
@@ -2093,22 +2147,95 @@ footer .creator{
     else { pendingManual = true; renderOutput(); }
   });
 
-  function renderDocTabs() {
-    docTabsBar.innerHTML = tabs.map(t => `
-      <div class="doc-tab ${t.id === appState.activeTabId ? "active" : ""}" data-tid="${t.id}" title="Double-click to rename">
-        <span>${escHtml(t.name)}</span>
-        ${tabs.length > 1 ? `<button type="button" class="close-tab" data-tclose="${t.id}" aria-label="Close tab">×</button>` : ""}
+  function renderDocTabs({ scrollActive = false } = {}) {
+    const prevScroll = docTabsList.scrollLeft;
+    docTabsList.innerHTML = tabs.map(t => `
+      <div class="doc-tab ${t.id === appState.activeTabId ? "active" : ""}" data-tid="${t.id}" title="Double-click or click pencil icon to rename">
+        <span class="doc-tab-name">${escHtml(t.name)}</span>
+        <button type="button" class="rename-tab" data-trename="${t.id}" aria-label="Rename tab" title="Rename tab">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 3a2.85 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"/></svg>
+        </button>
+        ${tabs.length > 1 ? `<button type="button" class="close-tab" data-tclose="${t.id}" aria-label="Close tab" title="Close tab">×</button>` : ""}
       </div>
-    `).join("") + `<button type="button" class="btn btn-sm" id="addTabBtn">+ New Tab</button>`;
+    `).join("");
+    docTabsList.scrollLeft = prevScroll;
+    if (scrollActive) {
+      const activeEl = docTabsList.querySelector(".doc-tab.active");
+      if (activeEl) activeEl.scrollIntoView({ behavior: "smooth", block: "nearest", inline: "nearest" });
+    }
   }
 
-  docTabsBar.addEventListener("click", e => {
-    if (e.target.closest("#addTabBtn")) {
-      const id = "tab_" + Date.now();
-      tabs.push({ id, name: "Document " + (tabs.length + 1), input: "", undo: [] });
-      appState.activeTabId = id;
-      loadActiveTab();
-      saveAll();
+  function startTabRename(tid) {
+    const tab = tabs.find(x => x.id === tid);
+    const tabEl = docTabsList.querySelector(`.doc-tab[data-tid="${tid}"]`);
+    if (!tab || !tabEl) return;
+    if (tabEl.querySelector(".doc-tab-rename-input")) return;
+
+    const nameSpan = tabEl.querySelector(".doc-tab-name");
+    if (!nameSpan) return;
+
+    const input = document.createElement("input");
+    input.type = "text";
+    input.className = "doc-tab-rename-input";
+    input.maxLength = 32;
+    input.value = tab.name;
+    input.setAttribute("aria-label", "Rename tab");
+
+    nameSpan.replaceWith(input);
+    input.focus();
+    input.select();
+    tabEl.scrollIntoView({ behavior: "smooth", block: "nearest", inline: "nearest" });
+
+    let done = false;
+    const finish = save => {
+      if (done) return;
+      done = true;
+      if (save) {
+        const nextName = input.value.trim().slice(0, 32);
+        if (nextName) {
+          tab.name = nextName;
+          saveAll();
+        }
+      }
+      renderDocTabs();
+    };
+
+    input.addEventListener("click", ev => ev.stopPropagation());
+    input.addEventListener("dblclick", ev => ev.stopPropagation());
+    input.addEventListener("keydown", ev => {
+      if (ev.key === "Enter") {
+        ev.preventDefault();
+        ev.stopPropagation();
+        finish(true);
+      } else if (ev.key === "Escape") {
+        ev.preventDefault();
+        ev.stopPropagation();
+        finish(false);
+      }
+    });
+    input.addEventListener("blur", () => finish(true));
+  }
+
+  addTabBtn.addEventListener("click", () => {
+    const id = "tab_" + Date.now();
+    tabs.push({ id, name: "Document " + (tabs.length + 1), input: "", undo: [] });
+    appState.activeTabId = id;
+    loadActiveTab({ scrollActive: true });
+    saveAll();
+  });
+
+  docTabsList.addEventListener("wheel", e => {
+    if (docTabsList.scrollWidth > docTabsList.clientWidth && Math.abs(e.deltaY) > Math.abs(e.deltaX)) {
+      e.preventDefault();
+      docTabsList.scrollLeft += e.deltaY;
+    }
+  }, { passive: false });
+
+  docTabsList.addEventListener("click", e => {
+    const renameBtn = e.target.closest("[data-trename]");
+    if (renameBtn) {
+      e.stopPropagation();
+      startTabRename(renameBtn.dataset.trename);
       return;
     }
     const closeBtn = e.target.closest("[data-tclose]");
@@ -2120,36 +2247,31 @@ footer .creator{
       if (appState.activeTabId === cid) {
         appState.activeTabId = tabs[Math.max(0, idx - 1)].id;
       }
-      loadActiveTab();
+      loadActiveTab({ scrollActive: true });
       saveAll();
       return;
     }
+    if (e.target.closest(".doc-tab-rename-input")) return;
     const tabEl = e.target.closest("[data-tid]");
     if (tabEl) {
       appState.activeTabId = tabEl.dataset.tid;
-      loadActiveTab();
+      loadActiveTab({ scrollActive: true });
       saveAll();
     }
   });
 
-  docTabsBar.addEventListener("dblclick", e => {
+  docTabsList.addEventListener("dblclick", e => {
+    if (e.target.closest("button") || e.target.closest(".doc-tab-rename-input")) return;
     const tabEl = e.target.closest("[data-tid]");
     if (!tabEl) return;
-    const t = tabs.find(x => x.id === tabEl.dataset.tid);
-    if (!t) return;
-    const next = prompt("Rename document tab:", t.name);
-    if (next && next.trim()) {
-      t.name = next.trim().slice(0, 32);
-      renderDocTabs();
-      saveAll();
-    }
+    startTabRename(tabEl.dataset.tid);
   });
 
-  function loadActiveTab() {
+  function loadActiveTab({ scrollActive = false } = {}) {
     const t = activeTab();
     inp.value = t.input || "";
     undoBtn.disabled = !(t.undo && t.undo.length);
-    renderDocTabs();
+    renderDocTabs({ scrollActive });
     updateFindMatches();
     if (appState.autoMode) runSanitize();
     else { pendingManual = !!inp.value; renderOutput(); }
@@ -3078,7 +3200,6 @@ footer .creator{
         c.translate(lx, ly);
         c.rotate(ang);
         c.beginPath();
-        // Chubby sturdy thigh seamlessly flowing down into flat bear paw
         c.moveTo(-6.8, -4.0);
         c.quadraticCurveTo(-7.6, 6.5, -5.8, 13.5);
         c.quadraticCurveTo(-5.8, 17.5, -1.2, 17.5);
@@ -3095,7 +3216,6 @@ footer .creator{
         c.lineJoin = "round";
         c.stroke();
 
-        // 4 tiny dark bear claws on foot toes
         c.fillStyle = "#334155";
         for (let t = 0; t < 4; t++) {
           c.beginPath();
@@ -3124,7 +3244,6 @@ footer .creator{
         c.lineJoin = "round";
         c.stroke();
 
-        // 3 cute dark paw claws
         c.fillStyle = "#334155";
         for (let t = 0; t < 3; t++) {
           c.beginPath();
@@ -3134,7 +3253,6 @@ footer .creator{
         c.restore();
       }
 
-      // Ground shadow
       c.save();
       c.fillStyle = dark ? "rgba(0,0,0,0.36)" : "rgba(15,23,42,0.14)";
       c.beginPath();
@@ -3146,13 +3264,9 @@ footer .creator{
       c.translate(bear.x, groundY - 1 - bounce);
       c.rotate(tilt);
 
-      // 1. Far arm reaching forward
       drawChubbyArm(10.0, -39.0, -0.75 - stride * 0.42, true);
-
-      // 2. Far hind leg
       drawBipedalLeg(4.8, -17.5, -stride * 0.48, true);
 
-      // 3. Cute fluffy pom-pom tail
       c.save();
       c.fillStyle = makeFurGrad(-16, -18, 6, true);
       c.strokeStyle = rimCol;
@@ -3163,7 +3277,6 @@ footer .creator{
       c.stroke();
       c.restore();
 
-      // 4. Far ear (soft gray-taupe inner cup)
       c.save();
       c.fillStyle = makeFurGrad(9.0, -61.5, 5, true);
       c.strokeStyle = rimCol;
@@ -3178,7 +3291,6 @@ footer .creator{
       c.fill();
       c.restore();
 
-      // 5. Unified Seamless Plump Silhouette (Head + Thick Neck + Big Round Pear Belly)
       c.beginPath();
       c.moveTo(0.5, -64.0);
       c.bezierCurveTo(-6.5, -64.0, -10.5, -58.5, -10.8, -48.5);
@@ -3196,7 +3308,6 @@ footer .creator{
       c.fillStyle = bodyGrad;
       c.fill();
 
-      // Soft 3D under-belly shadow inside silhouette (NO hard stroke line across legs!)
       c.save();
       c.clip();
       c.fillStyle = dark ? "rgba(148, 163, 184, 0.22)" : "rgba(148, 163, 184, 0.14)";
@@ -3205,20 +3316,17 @@ footer .creator{
       c.fill();
       c.restore();
 
-      // Outer contour stroke with open bottom-left hip so near leg merges seamlessly
       c.strokeStyle = rimCol;
       c.lineWidth = 1.05;
       c.lineCap = "round";
       c.lineJoin = "round";
 
-      // Back contour: top of head -> back -> hip
       c.beginPath();
       c.moveTo(0.5, -64.0);
       c.bezierCurveTo(-6.5, -64.0, -10.5, -58.5, -10.8, -48.5);
       c.bezierCurveTo(-16.5, -40.5, -19.8, -25.5, -15.2, -15.0);
       c.stroke();
 
-      // Front contour: inner lower belly -> round belly -> chest -> cheek -> forehead
       c.beginPath();
       c.moveTo(2.0, -10.5);
       c.bezierCurveTo(8.5, -10.2, 13.0, -12.2, 15.2, -15.2);
@@ -3227,10 +3335,8 @@ footer .creator{
       c.bezierCurveTo(6.2, -63.8, 3.5, -64.0, 0.5, -64.0);
       c.stroke();
 
-      // 6. Near hind leg (seamless open top covers hip joint smoothly)
       drawBipedalLeg(-4.6, -17.5, stride * 0.48, false);
 
-      // 7. Near ear (seamless base)
       c.save();
       c.fillStyle = makeFurGrad(-7.0, -60.5, 5, false);
       c.beginPath();
@@ -3247,7 +3353,6 @@ footer .creator{
       c.fill();
       c.restore();
 
-      // 8. Soft 3D Muzzle / Snout (no harsh outline cutting across face)
       const muzGrad = c.createRadialGradient(11.5, -50.2, 1.5, 10.5, -48.5, 9);
       muzGrad.addColorStop(0, "#ffffff");
       muzGrad.addColorStop(0.7, "#f8fafc");
@@ -3262,7 +3367,6 @@ footer .creator{
       c.ellipse(10.8, -48.5, 7.6, 5.4, 0.05, -0.35, Math.PI * 0.82);
       c.stroke();
 
-      // 9. Mouth (happy open roar or smiling bear grin)
       if (isRoaring) {
         c.fillStyle = "#4c0519";
         c.beginPath();
@@ -3282,7 +3386,6 @@ footer .creator{
         c.stroke();
       }
 
-      // 10. Iconic Big Dark Polar Bear Nose + glossy shine
       const noseGrad = c.createRadialGradient(14.6, -52.8, 0.5, 15.3, -51.8, 4.2);
       noseGrad.addColorStop(0, "#475569");
       noseGrad.addColorStop(0.55, "#1e293b");
@@ -3296,8 +3399,6 @@ footer .creator{
       c.ellipse(14.3, -52.8, 1.1, 0.55, -0.2, 0, Math.PI * 2);
       c.fill();
 
-      // 11. Expressive Cartoon Eyes + Eyebrows
-      // Far eye
       c.fillStyle = "#ffffff";
       c.strokeStyle = "rgba(100,116,139,0.5)";
       c.lineWidth = 0.7;
@@ -3314,7 +3415,6 @@ footer .creator{
       c.arc(11.4, -56.7, 0.35, 0, Math.PI * 2);
       c.fill();
 
-      // Near eye
       c.fillStyle = "#ffffff";
       c.beginPath();
       c.ellipse(5.6, -56.2, 2.05, 2.45, 0, 0, Math.PI * 2);
@@ -3329,7 +3429,6 @@ footer .creator{
       c.arc(6.55, -56.55, 0.42, 0, Math.PI * 2);
       c.fill();
 
-      // Curved eyebrows
       c.strokeStyle = "#1e293b";
       c.lineWidth = 1.25;
       c.lineCap = "round";
@@ -3340,7 +3439,6 @@ footer .creator{
       c.quadraticCurveTo(10.8, -60.6, 12.2, -59.4);
       c.stroke();
 
-      // 12. Near chunky arm pumping in front (seamless open shoulder)
       drawChubbyArm(-6.5, -38.5, 0.20 + stride * 0.50, false);
 
       c.restore();
@@ -3433,7 +3531,6 @@ footer .creator{
       groundCanvas.style.pointerEvents = hoveredNow || snowman.isDragging ? "auto" : "none";
       groundCanvas.style.cursor = snowman.isDragging ? "grabbing" : (hoveredNow ? "grab" : "default");
 
-      // Trigger the Polar Bear chase
       if (
         snowman.active &&
         snowman.bearPlanned &&
