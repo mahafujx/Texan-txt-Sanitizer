@@ -183,6 +183,24 @@
   40%{transform:scale(1.08)}
   100%{transform:scale(1)}
 }
+@keyframes santaCapSway{
+  0%,100%{transform:rotate(-20deg) translate(0, 0) scale(1)}
+  25%{transform:rotate(-7deg) translate(1px, -3.5px) scale(1.04)}
+  50%{transform:rotate(5deg) translate(2.5px, -1px) scale(1.07)}
+  75%{transform:rotate(-9deg) translate(1px, -4px) scale(1.03)}
+}
+@keyframes santaPomBob{
+  0%,100%{transform:translate(0, 0) scale(1)}
+  50%{transform:translate(2.2px, 3px) scale(1.1)}
+}
+@keyframes treeGentleSway{
+  0%,100%{transform:rotate(-4.5deg) translateY(0)}
+  50%{transform:rotate(4.5deg) translateY(-1.8px)}
+}
+@keyframes treeTwinkle{
+  0%,100%{opacity:1;transform:scale(1)}
+  50%{opacity:.55;transform:scale(.82)}
+}
 
 *{box-sizing:border-box}
 body{
@@ -226,6 +244,16 @@ body::after{
   );
   animation:bgShineSweep 7.5s ease-in-out infinite;
 }
+
+.snow-canvas{
+  position:fixed;
+  inset:0;
+  width:100%;
+  height:100%;
+  pointer-events:none;
+  z-index:30;
+}
+
 button,input,select,textarea{font:inherit;color:inherit}
 .app{
   position:relative;
@@ -233,7 +261,7 @@ button,input,select,textarea{font:inherit;color:inherit}
   width:100%;
   max-width:100%;
   margin:0 auto;
-  padding:14px 22px 16px;
+  padding:20px 22px 16px;
 }
 @media(min-width:781px){
   .app{
@@ -245,7 +273,7 @@ button,input,select,textarea{font:inherit;color:inherit}
   }
 }
 @media(max-width:600px){
-  .app{padding:12px 12px 24px}
+  .app{padding:18px 12px 24px}
 }
 
 .navbar{
@@ -273,6 +301,7 @@ button,input,select,textarea{font:inherit;color:inherit}
   flex-wrap:wrap;
 }
 .texan-logo-badge{
+  position:relative;
   display:inline-flex;
   align-items:center;
   background:#0e131d;
@@ -286,11 +315,62 @@ button,input,select,textarea{font:inherit;color:inherit}
   transform:translateY(-2px);
   box-shadow:0 6px 18px var(--shine-a);
 }
-.texan-logo-badge svg{
+.texan-logo-badge svg.texan-wordmark{
   display:block;
   height:32px;
   width:auto;
 }
+.santa-cap{
+  position:absolute;
+  top:-21px;
+  left:-14px;
+  width:50px;
+  height:40px;
+  pointer-events:none;
+  transform-origin:58% 85%;
+  filter:drop-shadow(0 3px 5px rgba(0,0,0,.32));
+  animation:santaCapSway 2.1s ease-in-out infinite;
+  z-index:2;
+}
+.santa-cap .santa-pom{
+  transform-box:fill-box;
+  transform-origin:center;
+  animation:santaPomBob 1.05s ease-in-out infinite;
+}
+.festive-trees{
+  display:inline-flex;
+  align-items:flex-end;
+  gap:5px;
+  margin-left:2px;
+  padding:2px 6px 0;
+  pointer-events:none;
+  user-select:none;
+}
+.xmas-tree{
+  display:block;
+  transform-origin:bottom center;
+  filter:drop-shadow(0 2px 3px rgba(0,0,0,.16));
+  animation:treeGentleSway 3s ease-in-out infinite;
+}
+.xmas-tree.tree-sm{width:17px;height:22px;animation-duration:2.7s;animation-delay:-.7s}
+.xmas-tree.tree-lg{width:23px;height:30px;animation-duration:3.4s;animation-delay:-1.4s}
+.xmas-tree.tree-md{width:19px;height:25px;animation-duration:2.9s;animation-delay:-2.1s}
+.xmas-tree .star-glow{
+  transform-box:fill-box;
+  transform-origin:center;
+  animation:treeTwinkle 2.2s ease-in-out infinite;
+}
+.xmas-tree.tree-lg .star-glow{animation-delay:-.9s}
+.xmas-tree.tree-md .star-glow{animation-delay:-1.6s}
+
+@media(max-width:480px){
+  .santa-cap{width:44px;height:35px;top:-17px;left:-10px}
+  .festive-trees{gap:3px;padding:2px 2px 0}
+  .xmas-tree.tree-sm{width:14px;height:18px}
+  .xmas-tree.tree-lg{width:19px;height:25px}
+  .xmas-tree.tree-md{width:16px;height:21px}
+}
+
 .brand-text h1{
   margin:0;
   font-size:1.12rem;
@@ -456,7 +536,6 @@ select.select:hover{
   transition:opacity .2s ease,transform .22s cubic-bezier(.22,1,.36,1),visibility .2s ease;
 }
 
-/* Compact mode when long text is entered */
 .app.compact-presets .preset-dock{
   height:14px;
   margin-top:4px;
@@ -979,15 +1058,25 @@ footer .creator{
     animation-iteration-count:1 !important;
     transition-duration:.01ms !important;
   }
+  .snow-canvas{display:none}
 }
 </style>
 </head>
 <body>
+<canvas class="snow-canvas" id="snowCanvas" aria-hidden="true"></canvas>
+
 <div class="app" id="appRoot">
   <header class="navbar">
     <div class="brand">
       <div class="texan-logo-badge" aria-label="Texan Logo">
-        <svg viewBox="0 0 202 58" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Texan">
+        <svg class="santa-cap" viewBox="0 0 72 58" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+          <path d="M13 38 C16 14, 38 4, 54 17 C45 18, 42 27, 50 38 Z" fill="#dc2626" stroke="#991b1b" stroke-width="1.8" stroke-linejoin="round"/>
+          <path d="M21 32 C24 18, 36 12, 46 15 C37 15, 29 22, 26 32 Z" fill="#ef4444" opacity=".65"/>
+          <path d="M49 14 C59 15, 64 25, 59 33 C53 28, 48 23, 49 14 Z" fill="#b91c1c"/>
+          <circle class="santa-pom" cx="59" cy="33" r="7.2" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.4"/>
+          <rect x="8" y="34" width="46" height="13" rx="6.5" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.5"/>
+        </svg>
+        <svg class="texan-wordmark" viewBox="0 0 202 58" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Texan">
           <line x1="14" y1="13" x2="45" y2="29" stroke="#f6c815" stroke-width="10" stroke-linecap="round"/>
           <line x1="27" y1="28" x2="15" y2="46" stroke="#f6c815" stroke-width="10" stroke-linecap="round"/>
           <circle cx="42" cy="41.5" r="5.8" fill="#f6c815"/>
@@ -1002,6 +1091,39 @@ footer .creator{
       <div class="brand-text">
         <h1>Texan TxT Sanitizer</h1>
         <span>Clean text editor, Fiverr word sanitizer &amp; preset engine</span>
+      </div>
+      <div class="festive-trees" aria-hidden="true">
+        <svg class="xmas-tree tree-sm" viewBox="0 0 36 46" xmlns="http://www.w3.org/2000/svg">
+          <rect x="15" y="36" width="6" height="8" rx="1.2" fill="#78350f"/>
+          <polygon points="18,9 7,24 29,24" fill="#16a34a"/>
+          <polygon points="18,17 5,32 31,32" fill="#15803d"/>
+          <polygon points="18,24 3,38 33,38" fill="#166534"/>
+          <circle cx="15" cy="23" r="1.8" fill="#facc15"/>
+          <circle cx="23" cy="31" r="1.8" fill="#ef4444"/>
+          <circle cx="13" cy="34" r="1.6" fill="#38bdf8"/>
+          <polygon class="star-glow" points="18,1 19.6,5.2 24,5.4 20.5,8.2 21.7,12.5 18,10 14.3,12.5 15.5,8.2 12,5.4 16.4,5.2" fill="#facc15"/>
+        </svg>
+        <svg class="xmas-tree tree-lg" viewBox="0 0 36 46" xmlns="http://www.w3.org/2000/svg">
+          <rect x="14.5" y="36" width="7" height="8.5" rx="1.5" fill="#78350f"/>
+          <polygon points="18,8 8,21 28,21" fill="#22c55e"/>
+          <polygon points="18,15 5.5,29 30.5,29" fill="#16a34a"/>
+          <polygon points="18,23 3,38 33,38" fill="#15803d"/>
+          <circle cx="16" cy="18" r="1.8" fill="#ef4444"/>
+          <circle cx="22" cy="25" r="1.9" fill="#facc15"/>
+          <circle cx="12" cy="32" r="1.9" fill="#f472b6"/>
+          <circle cx="24" cy="34" r="1.8" fill="#38bdf8"/>
+          <polygon class="star-glow" points="18,0.5 19.8,4.9 24.4,5.2 20.7,8.1 22,12.6 18,10 14,12.6 15.3,8.1 11.6,5.2 16.2,4.9" fill="#f6c815"/>
+        </svg>
+        <svg class="xmas-tree tree-md" viewBox="0 0 36 46" xmlns="http://www.w3.org/2000/svg">
+          <rect x="15" y="36" width="6" height="8" rx="1.2" fill="#78350f"/>
+          <polygon points="18,10 8,24 28,24" fill="#16a34a"/>
+          <polygon points="18,18 5,32 31,32" fill="#15803d"/>
+          <polygon points="18,25 3.5,38 32.5,38" fill="#166534"/>
+          <circle cx="20" cy="22" r="1.7" fill="#38bdf8"/>
+          <circle cx="14" cy="30" r="1.8" fill="#facc15"/>
+          <circle cx="23" cy="34" r="1.7" fill="#ef4444"/>
+          <polygon class="star-glow" points="18,1.5 19.5,5.4 23.6,5.6 20.3,8.2 21.4,12.2 18,9.9 14.6,12.2 15.7,8.2 12.4,5.6 16.5,5.4" fill="#facc15"/>
+        </svg>
       </div>
     </div>
     <div class="nav-actions">
@@ -2480,6 +2602,134 @@ footer .creator{
   renderPresetTabs();
   syncQuickToggles();
   loadActiveTab();
+
+  // Gentle full-screen snowfall animation
+  (() => {
+    const canvas = document.getElementById("snowCanvas");
+    if (!canvas) return;
+    const ctx = canvas.getContext("2d");
+    if (!ctx) return;
+
+    const motionQuery = window.matchMedia("(prefers-reduced-motion: reduce)");
+    let width = 0;
+    let height = 0;
+    let dpr = 1;
+    let flakes = [];
+    let rafId = null;
+    let lastTime = 0;
+
+    function isDarkThemeActive() {
+      const cs = getComputedStyle(document.documentElement).colorScheme;
+      return cs && cs.includes("dark");
+    }
+
+    function createFlake(randomY = false) {
+      const isCrystal = Math.random() < 0.24;
+      const radius = isCrystal ? 3.4 + Math.random() * 2.8 : 1.7 + Math.random() * 2.6;
+      return {
+        x: Math.random() * (width || window.innerWidth),
+        y: randomY ? Math.random() * (height || window.innerHeight) : -10 - Math.random() * 40,
+        r: radius,
+        speedY: 24 + Math.random() * 38,
+        swayAmp: 10 + Math.random() * 20,
+        swayFreq: 0.7 + Math.random() * 1.1,
+        phase: Math.random() * Math.PI * 2,
+        rot: Math.random() * Math.PI * 2,
+        rotSpeed: (Math.random() - 0.5) * 0.9,
+        alpha: 0.48 + Math.random() * 0.42,
+        crystal: isCrystal
+      };
+    }
+
+    function resizeSnow() {
+      dpr = Math.min(window.devicePixelRatio || 1, 2);
+      width = window.innerWidth;
+      height = window.innerHeight;
+      canvas.width = Math.floor(width * dpr);
+      canvas.height = Math.floor(height * dpr);
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+      const targetCount = Math.min(80, Math.max(36, Math.floor((width * height) / 21000)));
+      while (flakes.length < targetCount) flakes.push(createFlake(true));
+      if (flakes.length > targetCount) flakes.length = targetCount;
+    }
+
+    function drawCrystal(x, y, r, rot, color, alpha) {
+      ctx.save();
+      ctx.translate(x, y);
+      ctx.rotate(rot);
+      ctx.globalAlpha = alpha;
+      ctx.strokeStyle = color;
+      ctx.lineWidth = Math.max(1, r * 0.24);
+      ctx.lineCap = "round";
+      for (let i = 0; i < 3; i++) {
+        const ang = (i * Math.PI) / 3;
+        const dx = Math.cos(ang) * r;
+        const dy = Math.sin(ang) * r;
+        ctx.beginPath();
+        ctx.moveTo(-dx, -dy);
+        ctx.lineTo(dx, dy);
+        ctx.stroke();
+      }
+      ctx.restore();
+    }
+
+    function tick(now) {
+      if (motionQuery.matches) return;
+      if (!lastTime) lastTime = now;
+      const dt = Math.min(0.05, (now - lastTime) / 1000);
+      lastTime = now;
+
+      ctx.clearRect(0, 0, width, height);
+      const dark = isDarkThemeActive();
+      const fillColor = dark ? "#ffffff" : "#7dd3fc";
+      const crystalColor = dark ? "#e0f2fe" : "#38bdf8";
+      const glowColor = dark ? "rgba(186, 230, 253, 0.55)" : "rgba(14, 165, 233, 0.35)";
+
+      ctx.shadowColor = glowColor;
+      ctx.shadowBlur = dark ? 6 : 4;
+
+      const t = now * 0.001;
+      for (let i = 0; i < flakes.length; i++) {
+        const f = flakes[i];
+        f.y += f.speedY * dt;
+        f.rot += f.rotSpeed * dt;
+        const drawX = f.x + Math.sin(t * f.swayFreq + f.phase) * f.swayAmp;
+
+        if (f.y - f.r > height + 12) {
+          flakes[i] = createFlake(false);
+          continue;
+        }
+
+        if (f.crystal) {
+          drawCrystal(drawX, f.y, f.r, f.rot, crystalColor, f.alpha);
+        } else {
+          ctx.beginPath();
+          ctx.arc(drawX, f.y, f.r, 0, Math.PI * 2);
+          ctx.globalAlpha = f.alpha;
+          ctx.fillStyle = fillColor;
+          ctx.fill();
+        }
+      }
+      ctx.globalAlpha = 1;
+      rafId = requestAnimationFrame(tick);
+    }
+
+    resizeSnow();
+    window.addEventListener("resize", resizeSnow);
+    if (!motionQuery.matches) {
+      rafId = requestAnimationFrame(tick);
+    }
+    motionQuery.addEventListener?.("change", () => {
+      if (motionQuery.matches) {
+        if (rafId) cancelAnimationFrame(rafId);
+        ctx.clearRect(0, 0, width, height);
+      } else {
+        lastTime = 0;
+        rafId = requestAnimationFrame(tick);
+      }
+    });
+  })();
 })();
 </script>
 </body>
