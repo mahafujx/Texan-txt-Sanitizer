@@ -201,6 +201,16 @@
   0%,100%{transform:scale(1) rotate(0deg);opacity:1}
   50%{transform:scale(1.25) rotate(18deg);opacity:.68}
 }
+@keyframes nyFabPulse{
+  0%,100%{box-shadow:0 8px 22px rgba(0,0,0,.18), 0 0 0 0 var(--shine-beam)}
+  50%{box-shadow:0 10px 26px rgba(0,0,0,.22), 0 0 0 8px transparent}
+}
+@keyframes nyFabBoom{
+  0%{transform:scale(1)}
+  30%{transform:scale(.88)}
+  65%{transform:scale(1.14)}
+  100%{transform:scale(1)}
+}
 
 *{box-sizing:border-box}
 body{
@@ -252,7 +262,7 @@ body::after{
   width:100%;
   height:100%;
   pointer-events:none;
-  z-index:0;
+  z-index:45;
 }
 
 button,input,select,textarea{font:inherit;color:inherit}
@@ -972,6 +982,84 @@ span.restored-seg:hover{filter:brightness(.95)}
   animation:popoverIn .14s ease both;
 }
 
+/* Google-style Floating 2027 Firework Launcher */
+.ny-fab-bar{
+  position:fixed;
+  right:18px;
+  bottom:14px;
+  z-index:56;
+  display:flex;
+  align-items:center;
+  gap:8px;
+}
+.ny-fab-mini{
+  width:36px;
+  height:36px;
+  border-radius:999px;
+  border:1px solid var(--line);
+  background:var(--surface);
+  color:var(--muted);
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  cursor:pointer;
+  box-shadow:var(--shadow);
+  transition:transform .18s ease,color .18s ease,border-color .18s ease,background-color .18s ease;
+}
+.ny-fab-mini:hover{
+  color:var(--text);
+  border-color:var(--accent);
+  transform:translateY(-2px);
+}
+.ny-fab-mini.paused{
+  color:var(--danger);
+  border-color:rgba(220,38,38,.45);
+}
+.ny-fab-main{
+  position:relative;
+  width:52px;
+  height:52px;
+  border-radius:999px;
+  border:2px solid var(--accent);
+  background:var(--surface);
+  color:var(--text);
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  cursor:pointer;
+  animation:nyFabPulse 2.6s ease-in-out infinite;
+  transition:transform .2s cubic-bezier(.22,1,.36,1),background-color .2s ease,border-color .2s ease;
+}
+.ny-fab-main:hover{
+  transform:translateY(-3px) scale(1.07);
+  background:var(--surface-2);
+}
+.ny-fab-main:active{
+  transform:scale(.92);
+}
+.ny-fab-main.boom{
+  animation:nyFabBoom .38s cubic-bezier(.22,1,.36,1);
+}
+.ny-fab-main svg{
+  width:28px;
+  height:28px;
+  display:block;
+}
+.ny-fab-badge{
+  position:absolute;
+  top:-7px;
+  left:-8px;
+  padding:1px 6px;
+  border-radius:999px;
+  background:linear-gradient(135deg, #f59e0b, #ec4899);
+  color:#ffffff;
+  font-size:.64rem;
+  font-weight:900;
+  letter-spacing:.03em;
+  box-shadow:0 2px 6px rgba(0,0,0,.25);
+  pointer-events:none;
+}
+
 .matches-strip{
   flex-shrink:0;
   margin-top:10px;
@@ -1099,6 +1187,9 @@ footer{
   color:var(--muted);
   animation:fadeSlideUp .5s cubic-bezier(.22,1,.36,1) .16s both;
 }
+@media(max-width:600px){
+  footer{padding-bottom:64px}
+}
 footer .ny-greet{
   font-weight:800;
   background:linear-gradient(90deg, #d97706, #f59e0b, #ec4899, #8b5cf6, #d97706);
@@ -1119,7 +1210,7 @@ footer .creator{
     animation-iteration-count:1 !important;
     transition-duration:.01ms !important;
   }
-  .fx-canvas{display:none}
+  .fx-canvas,.ny-fab-bar{display:none}
 }
 </style>
 </head>
@@ -1130,7 +1221,6 @@ footer .creator{
   <div class="doc-tabs-bar" id="docTabsBar">
     <div class="brand-wrap">
       <div class="brand-logo" aria-label="Texan">
-        <!-- New Year Party Hat on Texan Logo -->
         <svg class="ny-party-hat" viewBox="0 0 48 44" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
           <path d="M10 33 L24 7 L38 33 Z" fill="#0e131d" stroke="#f6c815" stroke-width="1.6" stroke-linejoin="round"/>
           <path d="M14.5 25 L28 14.5 L31 20 L12 30 Z" fill="#f6c815"/>
@@ -1142,24 +1232,17 @@ footer .creator{
         </svg>
 
         <svg class="texan-logo-svg" viewBox="0 0 280 76" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Texan">
-          <!-- Texan yellow stylized mark -->
           <path d="M21 12.2 A8.5 8.5 0 0 0 11.5 26.2 L24.5 34.8 A3.2 3.2 0 0 1 24.5 40.2 L11.2 55.6 A8 8 0 0 0 23 66.2 L43.5 44.2 C47 40.5 52 40.5 55.2 44.8 A8.5 8.5 0 1 0 68.5 43.2 C62.5 38.8 54 33.5 46.5 28.4 Z" fill="#f6c815"/>
-          <!-- T -->
           <path d="M84 23 H120 V28.5 H104.8 V57 H99.2 V28.5 H84 Z" fill="var(--text)"/>
-          <!-- e -->
           <path fill-rule="evenodd" d="M130 32 H147 C152 32 155 35.2 155 40.5 V47 H132.5 V42.2 H149.4 V40.4 C149.4 37.8 147.8 36.6 145.6 36.6 H131.2 C128.4 36.6 126.6 38.2 126.6 41 V48.2 C126.6 50.8 128.4 52.3 131.2 52.3 H153 V57 H130 C124.5 57 121 53.5 121 48 V41 C121 35.5 124.5 32 130 32 Z" fill="var(--text)"/>
-          <!-- x (yellow \ and dark / with crisp gap) -->
           <polygon points="159,32 166.5,32 192,57 184.5,57" fill="#f6c815"/>
           <polygon points="184.5,32 192,32 179.8,44 175.8,40.5" fill="var(--text)"/>
           <polygon points="171.2,45 175.2,48.5 166.5,57 159,57" fill="var(--text)"/>
-          <!-- a -->
           <path d="M198 32 H222.5 C227.8 32 231 35.2 231 40.5 V57 H225.4 V40.4 C225.4 37.9 223.8 36.6 221.4 36.6 H198 Z M205.5 42.2 H225.4 V46.8 H205.8 C203.2 46.8 201.6 48 201.6 49.8 C201.6 51.4 203.2 52.4 205.8 52.4 H222.5 V57 H205 C199.4 57 196 54.2 196 49.6 C196 45.2 199.6 42.2 205.5 42.2 Z" fill="var(--text)"/>
-          <!-- n -->
           <path d="M237 32 H263 C268.5 32 272 35.4 272 41 V57 H266.4 V41 C266.4 38.2 264.6 36.6 261.8 36.6 H242.6 V57 H237 Z" fill="var(--text)"/>
         </svg>
       </div>
 
-      <!-- Festive Party Popper & 2027 Emblem -->
       <button type="button" class="ny-celebrate-btn" id="nyBadge" title="Happy New Year 2027! Click for fireworks">
         <svg class="ny-popper-svg" viewBox="0 0 36 36" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
           <path d="M5 31 L11 14 L22 25 Z" fill="#f6c815" stroke="#b45309" stroke-width="1.2" stroke-linejoin="round"/>
@@ -1328,6 +1411,23 @@ footer .creator{
   <footer>
     <span class="ny-greet">✨ Happy New Year 2027 🎉</span> · <strong>Texan TxT Sanitizer</strong> · <span class="creator">Made by Mahafuj</span>
   </footer>
+</div>
+
+<!-- Google-style Floating 2027 Firework Launcher -->
+<div class="ny-fab-bar" aria-label="2027 Fireworks Controls">
+  <button type="button" class="ny-fab-mini" id="nyToggleAmbientBtn" title="Pause / Resume background fireworks" aria-label="Pause or resume background fireworks">
+    <svg id="nyToggleIco" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
+      <rect x="6" y="4" width="4" height="16"/><rect x="14" y="4" width="4" height="16"/>
+    </svg>
+  </button>
+  <button type="button" class="ny-fab-main" id="nyFireworkBtn" title="Launch 2027 Fireworks!" aria-label="Launch 2027 Fireworks">
+    <span class="ny-fab-badge">2027</span>
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+      <path d="M12 2v4M12 18v4M4.93 4.93l2.83 2.83M16.24 16.24l2.83 2.83M2 12h4M18 12h4M4.93 19.07l2.83-2.83M16.24 7.76l2.83-2.83" stroke="#f59e0b"/>
+      <circle cx="12" cy="12" r="2.2" fill="#ec4899" stroke="none"/>
+      <path d="M9 3.5l1 2.2M15 3.5l-1 2.2M20.5 9l-2.2 1M20.5 15l-2.2-1M3.5 9l2.2 1M3.5 15l2.2-1" stroke="#0ea5e9" stroke-width="1.6"/>
+    </svg>
+  </button>
 </div>
 
 <div class="floating-restore" id="floatingRestore">
@@ -1666,6 +1766,9 @@ footer .creator{
   const gearMenuBtn = document.getElementById("gearMenuBtn");
   const gearMenuPanel = document.getElementById("gearMenuPanel");
   const nyBadge = document.getElementById("nyBadge");
+  const nyFireworkBtn = document.getElementById("nyFireworkBtn");
+  const nyToggleAmbientBtn = document.getElementById("nyToggleAmbientBtn");
+  const nyToggleIco = document.getElementById("nyToggleIco");
 
   const inp = document.getElementById("inp");
   const out = document.getElementById("out");
@@ -2689,7 +2792,7 @@ footer .creator{
   syncQuickToggles();
   loadActiveTab();
 
-  // Happy New Year 2027 trailing fireworks, confetti & golden stars
+  // Google-inspired Happy New Year 2027 Fireworks Engine (with 2027 particle bursts)
   (() => {
     const canvas = document.getElementById("fxCanvas");
     if (!canvas) return;
@@ -2704,12 +2807,15 @@ footer .creator{
     let stars = [];
     let rockets = [];
     let sparks = [];
+    let textSparks = [];
+    let bokehDots = [];
     let rafId = null;
     let lastTime = 0;
     let nextLaunchIn = 0.5;
+    let ambientEnabled = true;
 
     const LIGHT_PALETTE = ["#d97706", "#eab308", "#db2777", "#0284c7", "#7c3aed", "#059669"];
-    const DARK_PALETTE = ["#fde047", "#facc15", "#f472b6", "#38bdf8", "#a78bfa", "#34d399"];
+    const DARK_PALETTE = ["#fde047", "#facc15", "#22d3ee", "#f472b6", "#a78bfa", "#34d399", "#ffffff"];
 
     function isDarkThemeActive() {
       const cs = getComputedStyle(document.documentElement).colorScheme;
@@ -2721,20 +2827,51 @@ footer .creator{
       return pal[Math.floor(Math.random() * pal.length)];
     }
 
+    // Build sampled coordinates for "2027" firework bursts
+    const TEXT_2027_POINTS = (() => {
+      const off = document.createElement("canvas");
+      off.width = 240;
+      off.height = 96;
+      const octx = off.getContext("2d");
+      if (!octx) return [];
+      octx.clearRect(0, 0, off.width, off.height);
+      octx.fillStyle = "#ffffff";
+      octx.textAlign = "center";
+      octx.textBaseline = "middle";
+      octx.font = "900 64px system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif";
+      octx.fillText("2027", off.width / 2, off.height / 2 + 2);
+
+      const img = octx.getImageData(0, 0, off.width, off.height).data;
+      const pts = [];
+      const step = 4;
+      for (let y = 0; y < off.height; y += step) {
+        for (let x = 0; x < off.width; x += step) {
+          const alpha = img[(y * off.width + x) * 4 + 3];
+          if (alpha > 130) {
+            pts.push({
+              dx: x - off.width / 2,
+              dy: y - off.height / 2
+            });
+          }
+        }
+      }
+      return pts;
+    })();
+
     function createConfetti(randomY = false) {
       return {
         x: Math.random() * (width || window.innerWidth),
         y: randomY ? Math.random() * (height || window.innerHeight) : -12 - Math.random() * 40,
         w: 5 + Math.random() * 4.5,
         h: 3 + Math.random() * 3,
-        vy: 34 + Math.random() * 36,
+        vy: 30 + Math.random() * 32,
         swayAmp: 12 + Math.random() * 18,
         swayFreq: 1.0 + Math.random() * 1.4,
         phase: Math.random() * Math.PI * 2,
         rot: Math.random() * Math.PI * 2,
         rotSpeed: (Math.random() - 0.5) * 3.2,
         flipSpeed: 2.5 + Math.random() * 3.0,
-        alpha: 0.45 + Math.random() * 0.35,
+        alpha: 0.35 + Math.random() * 0.25,
         color: pickColor()
       };
     }
@@ -2743,12 +2880,12 @@ footer .creator{
       return {
         x: Math.random() * (width || window.innerWidth),
         y: randomY ? Math.random() * (height || window.innerHeight) : (height || window.innerHeight) + 14,
-        r: 4 + Math.random() * 3.5,
-        vy: -(10 + Math.random() * 18),
+        r: 3.5 + Math.random() * 3,
+        vy: -(10 + Math.random() * 16),
         swayAmp: 8 + Math.random() * 12,
         swayFreq: 0.7 + Math.random() * 1.0,
         phase: Math.random() * Math.PI * 2,
-        alpha: 0.45 + Math.random() * 0.4,
+        alpha: 0.35 + Math.random() * 0.32,
         color: pickColor()
       };
     }
@@ -2761,67 +2898,227 @@ footer .creator{
       canvas.height = Math.floor(height * dpr);
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
 
-      const targetConfetti = Math.min(34, Math.max(16, Math.floor((width * height) / 46000)));
+      const targetConfetti = Math.min(26, Math.max(12, Math.floor((width * height) / 62000)));
       while (confetti.length < targetConfetti) confetti.push(createConfetti(true));
       if (confetti.length > targetConfetti) confetti.length = targetConfetti;
 
-      const targetStars = Math.min(28, Math.max(14, Math.floor((width * height) / 56000)));
+      const targetStars = Math.min(20, Math.max(10, Math.floor((width * height) / 76000)));
       while (stars.length < targetStars) stars.push(createStar(true));
       if (stars.length > targetStars) stars.length = targetStars;
     }
 
-    function explodeAt(x, y, baseColor, count = 28) {
-      const altColor = pickColor();
-      for (let i = 0; i < count; i++) {
-        const ang = (Math.PI * 2 * i) / count + (Math.random() - 0.5) * 0.22;
-        const speed = 75 + Math.random() * 135;
+    function spawnText2027Burst(cx, cy, baseColor) {
+      if (!TEXT_2027_POINTS.length) return;
+      const dark = isDarkThemeActive();
+      const accent = dark ? "#fde047" : "#d97706";
+      const tilt = (Math.random() - 0.5) * 0.22;
+      const cosT = Math.cos(tilt);
+      const sinT = Math.sin(tilt);
+      const scale = Math.min(1.18, Math.max(0.68, width / 1080));
+
+      // Keep explosion safely inside screen edges
+      const safeX = Math.min(Math.max(cx, 125 * scale), width - 125 * scale);
+      const safeY = Math.min(Math.max(cy, 65 * scale), height - 90 * scale);
+
+      for (let i = 0; i < TEXT_2027_POINTS.length; i++) {
+        const pt = TEXT_2027_POINTS[i];
+        const rx = (pt.dx * cosT - pt.dy * sinT) * scale;
+        const ry = (pt.dx * sinT + pt.dy * cosT) * scale;
+        textSparks.push({
+          startX: safeX,
+          startY: safeY,
+          targetX: safeX + rx + (Math.random() - 0.5) * 2.2,
+          targetY: safeY + ry + (Math.random() - 0.5) * 2.2,
+          x: safeX,
+          y: safeY,
+          life: 0,
+          maxLife: 1.9 + Math.random() * 0.45,
+          r: 1.9 + Math.random() * 1.4,
+          color: i % 4 === 0 ? accent : baseColor,
+          twinkle: Math.random() * Math.PI * 2,
+          driftX: (Math.random() - 0.5) * 14,
+          driftY: 16 + Math.random() * 18
+        });
+      }
+
+      // Outer starburst halo around the 2027 firework
+      const haloCount = 22;
+      for (let i = 0; i < haloCount; i++) {
+        const ang = (Math.PI * 2 * i) / haloCount + (Math.random() - 0.5) * 0.16;
+        const speed = (155 + Math.random() * 85) * scale;
         sparks.push({
-          x,
-          y,
-          prevX: x,
-          prevY: y,
+          x: safeX,
+          y: safeY,
+          prevX: safeX,
+          prevY: safeY,
           vx: Math.cos(ang) * speed,
           vy: Math.sin(ang) * speed,
           life: 0,
-          maxLife: 0.9 + Math.random() * 0.55,
-          r: 2 + Math.random() * 1.8,
-          color: i % 3 === 0 ? altColor : baseColor
+          maxLife: 0.95 + Math.random() * 0.35,
+          r: 1.8 + Math.random() * 1.2,
+          color: i % 2 === 0 ? baseColor : accent,
+          drag: 0.955,
+          gravity: 85
         });
       }
-      if (sparks.length > 320) sparks.splice(0, sparks.length - 320);
+
+      if (textSparks.length > 900) textSparks.splice(0, textSparks.length - 900);
     }
 
-    function spawnRocket(targetX, targetY) {
-      const x = typeof targetX === "number" ? targetX : width * (0.12 + Math.random() * 0.76);
-      const ty = typeof targetY === "number" ? targetY : height * (0.12 + Math.random() * 0.34);
+    function spawnStarburst(x, y, baseColor) {
+      const dark = isDarkThemeActive();
+      const cyan = dark ? "#22d3ee" : "#0284c7";
+      const mainColor = Math.random() < 0.5 ? cyan : baseColor;
+      const count = 42;
+      for (let i = 0; i < count; i++) {
+        const ang = (Math.PI * 2 * i) / count + (Math.random() - 0.5) * 0.08;
+        const speed = 135 + Math.random() * 145;
+        sparks.push({
+          x, y, prevX: x, prevY: y,
+          vx: Math.cos(ang) * speed,
+          vy: Math.sin(ang) * speed,
+          life: 0,
+          maxLife: 0.95 + Math.random() * 0.45,
+          r: 1.6 + Math.random() * 1.4,
+          color: i % 5 === 0 ? "#ffffff" : mainColor,
+          drag: 0.96,
+          gravity: 75
+        });
+      }
+    }
+
+    function spawnChrysanthemum(x, y, baseColor) {
+      const dark = isDarkThemeActive();
+      const silver = dark ? "#f8fafc" : "#64748b";
+      const count = 48;
+      for (let i = 0; i < count; i++) {
+        const ang = Math.random() * Math.PI * 2;
+        const speed = 65 + Math.random() * 155;
+        sparks.push({
+          x, y, prevX: x, prevY: y,
+          vx: Math.cos(ang) * speed,
+          vy: Math.sin(ang) * speed,
+          life: 0,
+          maxLife: 1.0 + Math.random() * 0.55,
+          r: 1.5 + Math.random() * 1.5,
+          color: i % 3 === 0 ? silver : baseColor,
+          drag: 0.965,
+          gravity: 110
+        });
+      }
+    }
+
+    function spawnBokehCluster(x, y, baseColor) {
+      const dark = isDarkThemeActive();
+      const gold = dark ? "#fde047" : "#f59e0b";
+      const count = 34;
+      for (let i = 0; i < count; i++) {
+        const ang = Math.random() * Math.PI * 2;
+        const dist = 12 + Math.random() * 88;
+        bokehDots.push({
+          x: x + Math.cos(ang) * dist * 0.35,
+          y: y + Math.sin(ang) * dist * 0.35,
+          vx: Math.cos(ang) * (35 + Math.random() * 75),
+          vy: Math.sin(ang) * (35 + Math.random() * 75),
+          r: 2.5 + Math.random() * 4.5,
+          life: 0,
+          maxLife: 1.15 + Math.random() * 0.6,
+          color: i % 3 === 0 ? baseColor : gold,
+          twinkle: Math.random() * Math.PI * 2
+        });
+      }
+      if (bokehDots.length > 260) bokehDots.splice(0, bokehDots.length - 260);
+    }
+
+    function explodeAt(x, y, baseColor, style = "auto") {
+      let chosen = style;
+      if (chosen === "auto") {
+        const r = Math.random();
+        if (r < 0.45) chosen = "text2027";
+        else if (r < 0.65) chosen = "starburst";
+        else if (r < 0.82) chosen = "chrysanthemum";
+        else chosen = "bokeh";
+      }
+
+      if (chosen === "text2027") {
+        spawnText2027Burst(x, y, baseColor);
+      } else if (chosen === "starburst") {
+        spawnStarburst(x, y, baseColor);
+      } else if (chosen === "bokeh") {
+        spawnBokehCluster(x, y, baseColor);
+      } else {
+        spawnChrysanthemum(x, y, baseColor);
+      }
+
+      if (sparks.length > 480) sparks.splice(0, sparks.length - 480);
+    }
+
+    function spawnRocket(targetX, targetY, style = "auto") {
+      const x = typeof targetX === "number" ? targetX : width * (0.14 + Math.random() * 0.72);
+      const ty = typeof targetY === "number" ? targetY : height * (0.14 + Math.random() * 0.34);
       rockets.push({
         x,
         y: height + 10,
-        vx: (Math.random() - 0.5) * 28,
-        vy: -(340 + Math.random() * 140),
+        vx: (Math.random() - 0.5) * 32,
+        vy: -(420 + Math.random() * 170),
         targetY: ty,
-        color: pickColor()
+        color: pickColor(),
+        style
+      });
+    }
+
+    function triggerGrandShow() {
+      if (motionQuery.matches) return;
+      if (nyFireworkBtn) {
+        nyFireworkBtn.classList.remove("boom");
+        void nyFireworkBtn.offsetWidth;
+        nyFireworkBtn.classList.add("boom");
+      }
+
+      // Immediate bursts across the sky including "2027" fireworks
+      explodeAt(width * (0.24 + Math.random() * 0.12), height * (0.22 + Math.random() * 0.10), pickColor(), "text2027");
+      explodeAt(width * (0.64 + Math.random() * 0.12), height * (0.20 + Math.random() * 0.10), pickColor(), "starburst");
+
+      // Launch staggered rockets: several with "2027" + bokeh + chrysanthemum
+      const plan = [
+        { delay: 120, x: width * 0.72, y: height * 0.28, style: "text2027" },
+        { delay: 260, x: width * 0.30, y: height * 0.32, style: "bokeh" },
+        { delay: 420, x: width * 0.50, y: height * 0.22, style: "text2027" },
+        { delay: 620, x: width * 0.18, y: height * 0.26, style: "chrysanthemum" },
+        { delay: 800, x: width * 0.80, y: height * 0.24, style: "text2027" }
+      ];
+      plan.forEach(item => {
+        setTimeout(() => {
+          if (!motionQuery.matches) {
+            spawnRocket(item.x, item.y, item.style);
+          }
+        }, item.delay);
       });
     }
 
     launchCelebrationBurst = (x, y) => {
       if (motionQuery.matches) return;
-      explodeAt(x, y, pickColor(), 26);
+      explodeAt(x, y, pickColor(), Math.random() < 0.6 ? "text2027" : "bokeh");
     };
 
-    nyBadge.addEventListener("click", () => {
-      if (motionQuery.matches) return;
-      for (let i = 0; i < 4; i++) {
-        setTimeout(() => {
-          explodeAt(
-            width * (0.16 + Math.random() * 0.68),
-            height * (0.14 + Math.random() * 0.34),
-            pickColor(),
-            32
-          );
-        }, i * 160);
-      }
-    });
+    if (nyBadge) {
+      nyBadge.addEventListener("click", triggerGrandShow);
+    }
+    if (nyFireworkBtn) {
+      nyFireworkBtn.addEventListener("click", triggerGrandShow);
+    }
+    if (nyToggleAmbientBtn) {
+      nyToggleAmbientBtn.addEventListener("click", () => {
+        ambientEnabled = !ambientEnabled;
+        nyToggleAmbientBtn.classList.toggle("paused", !ambientEnabled);
+        nyToggleAmbientBtn.title = ambientEnabled
+          ? "Pause background fireworks"
+          : "Resume background fireworks";
+        nyToggleIco.innerHTML = ambientEnabled
+          ? `<rect x="6" y="4" width="4" height="16"/><rect x="14" y="4" width="4" height="16"/>`
+          : `<polygon points="6 4 20 12 6 20 6 4"/>`;
+      });
+    }
 
     function drawFourPointStar(x, y, r, color, alpha) {
       ctx.save();
@@ -2848,47 +3145,50 @@ footer .creator{
       const dark = isDarkThemeActive();
       const t = now * 0.001;
 
-      nextLaunchIn -= dt;
-      if (nextLaunchIn <= 0) {
-        spawnRocket();
-        nextLaunchIn = 1.2 + Math.random() * 1.4;
-      }
-
-      for (let i = 0; i < confetti.length; i++) {
-        const c = confetti[i];
-        c.y += c.vy * dt;
-        c.rot += c.rotSpeed * dt;
-        const drawX = c.x + Math.sin(t * c.swayFreq + c.phase) * c.swayAmp;
-        const tilt = Math.cos(t * c.flipSpeed + c.phase);
-
-        if (c.y > height + 16) {
-          confetti[i] = createConfetti(false);
-          continue;
+      if (ambientEnabled) {
+        nextLaunchIn -= dt;
+        if (nextLaunchIn <= 0) {
+          spawnRocket();
+          nextLaunchIn = 1.35 + Math.random() * 1.5;
         }
 
-        ctx.save();
-        ctx.translate(drawX, c.y);
-        ctx.rotate(c.rot);
-        ctx.scale(1, Math.max(0.22, Math.abs(tilt)));
-        ctx.globalAlpha = c.alpha * (dark ? 0.95 : 0.72);
-        ctx.fillStyle = c.color;
-        ctx.fillRect(-c.w / 2, -c.h / 2, c.w, c.h);
-        ctx.restore();
-      }
+        for (let i = 0; i < confetti.length; i++) {
+          const c = confetti[i];
+          c.y += c.vy * dt;
+          c.rot += c.rotSpeed * dt;
+          const drawX = c.x + Math.sin(t * c.swayFreq + c.phase) * c.swayAmp;
+          const tilt = Math.cos(t * c.flipSpeed + c.phase);
 
-      for (let i = 0; i < stars.length; i++) {
-        const s = stars[i];
-        s.y += s.vy * dt;
-        const drawX = s.x + Math.sin(t * s.swayFreq + s.phase) * s.swayAmp;
-        const twinkle = s.alpha * (0.55 + 0.45 * Math.sin(t * 2.6 + s.phase));
+          if (c.y > height + 16) {
+            confetti[i] = createConfetti(false);
+            continue;
+          }
 
-        if (s.y < -18) {
-          stars[i] = createStar(false);
-          continue;
+          ctx.save();
+          ctx.translate(drawX, c.y);
+          ctx.rotate(c.rot);
+          ctx.scale(1, Math.max(0.22, Math.abs(tilt)));
+          ctx.globalAlpha = c.alpha * (dark ? 0.85 : 0.62);
+          ctx.fillStyle = c.color;
+          ctx.fillRect(-c.w / 2, -c.h / 2, c.w, c.h);
+          ctx.restore();
         }
-        drawFourPointStar(drawX, s.y, s.r, s.color, twinkle);
+
+        for (let i = 0; i < stars.length; i++) {
+          const s = stars[i];
+          s.y += s.vy * dt;
+          const drawX = s.x + Math.sin(t * s.swayFreq + s.phase) * s.swayAmp;
+          const twinkle = s.alpha * (0.55 + 0.45 * Math.sin(t * 2.6 + s.phase));
+
+          if (s.y < -18) {
+            stars[i] = createStar(false);
+            continue;
+          }
+          drawFourPointStar(drawX, s.y, s.r, s.color, twinkle);
+        }
       }
 
+      // Rockets ascending
       for (let i = rockets.length - 1; i >= 0; i--) {
         const r = rockets[i];
         const prevX = r.x;
@@ -2897,22 +3197,23 @@ footer .creator{
         r.y += r.vy * dt;
 
         ctx.save();
-        ctx.globalAlpha = dark ? 0.9 : 0.78;
+        ctx.globalAlpha = dark ? 0.92 : 0.82;
         ctx.strokeStyle = r.color;
-        ctx.lineWidth = 2.4;
+        ctx.lineWidth = 2.5;
         ctx.lineCap = "round";
         ctx.beginPath();
-        ctx.moveTo(prevX, prevY + 14);
+        ctx.moveTo(prevX, prevY + 16);
         ctx.lineTo(r.x, r.y);
         ctx.stroke();
         ctx.restore();
 
         if (r.y <= r.targetY) {
-          explodeAt(r.x, r.y, r.color, 28);
+          explodeAt(r.x, r.y, r.color, r.style);
           rockets.splice(i, 1);
         }
       }
 
+      // Radial firework sparks
       for (let i = sparks.length - 1; i >= 0; i--) {
         const p = sparks[i];
         p.life += dt;
@@ -2923,16 +3224,17 @@ footer .creator{
         const progress = p.life / p.maxLife;
         p.prevX = p.x;
         p.prevY = p.y;
-        p.vx *= 0.975;
-        p.vy = p.vy * 0.975 + 105 * dt;
+        const drag = p.drag || 0.97;
+        p.vx *= drag;
+        p.vy = p.vy * drag + (p.gravity || 95) * dt;
         p.x += p.vx * dt;
         p.y += p.vy * dt;
 
-        const alpha = (1 - progress) * (dark ? 0.9 : 0.78);
+        const alpha = (1 - progress) * (dark ? 0.94 : 0.84);
         ctx.save();
         ctx.globalAlpha = alpha;
         ctx.strokeStyle = p.color;
-        ctx.lineWidth = Math.max(1.2, p.r * (1 - progress * 0.5));
+        ctx.lineWidth = Math.max(1.1, p.r * (1 - progress * 0.45));
         ctx.lineCap = "round";
         ctx.beginPath();
         ctx.moveTo(p.prevX, p.prevY);
@@ -2941,7 +3243,70 @@ footer .creator{
 
         ctx.fillStyle = p.color;
         ctx.beginPath();
-        ctx.arc(p.x, p.y, p.r * (1 - progress * 0.45), 0, Math.PI * 2);
+        ctx.arc(p.x, p.y, p.r * (1 - progress * 0.4), 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+      }
+
+      // "2027" Text Firework Particles
+      for (let i = textSparks.length - 1; i >= 0; i--) {
+        const tp = textSparks[i];
+        tp.life += dt;
+        if (tp.life >= tp.maxLife) {
+          textSparks.splice(i, 1);
+          continue;
+        }
+        const p = tp.life / tp.maxLife;
+        const expandEnd = 0.24;
+        if (p < expandEnd) {
+          const u = p / expandEnd;
+          const ease = 1 - Math.pow(1 - u, 3);
+          tp.x = tp.startX + (tp.targetX - tp.startX) * ease;
+          tp.y = tp.startY + (tp.targetY - tp.startY) * ease;
+        } else {
+          const afterT = (p - expandEnd) * tp.maxLife;
+          tp.x = tp.targetX + tp.driftX * afterT * 0.45;
+          tp.y = tp.targetY + tp.driftY * afterT * 0.75;
+        }
+
+        const fade = p > 0.62 ? Math.max(0, 1 - (p - 0.62) / 0.38) : 1;
+        const twinkle = 0.72 + 0.28 * Math.sin(t * 14 + tp.twinkle);
+        const alpha = fade * twinkle * (dark ? 0.96 : 0.88);
+
+        ctx.save();
+        ctx.globalAlpha = alpha;
+        ctx.fillStyle = tp.color;
+        if (dark) {
+          ctx.shadowColor = tp.color;
+          ctx.shadowBlur = 6;
+        }
+        ctx.beginPath();
+        ctx.arc(tp.x, tp.y, tp.r * (p > 0.7 ? 1 - (p - 0.7) : 1), 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+      }
+
+      // Gold Bokeh Cluster Dots
+      for (let i = bokehDots.length - 1; i >= 0; i--) {
+        const b = bokehDots[i];
+        b.life += dt;
+        if (b.life >= b.maxLife) {
+          bokehDots.splice(i, 1);
+          continue;
+        }
+        const p = b.life / b.maxLife;
+        b.vx *= 0.95;
+        b.vy = b.vy * 0.95 + 32 * dt;
+        b.x += b.vx * dt;
+        b.y += b.vy * dt;
+
+        const twinkle = 0.55 + 0.45 * Math.sin(t * 10 + b.twinkle);
+        const alpha = (1 - p) * twinkle * (dark ? 0.88 : 0.76);
+        ctx.save();
+        ctx.globalAlpha = alpha;
+        ctx.fillStyle = b.color;
+        ctx.beginPath();
+        ctx.arc(b.x, b.y, b.r * (0.7 + 0.3 * (1 - p)), 0, Math.PI * 2);
         ctx.fill();
         ctx.restore();
       }
@@ -2955,8 +3320,8 @@ footer .creator{
     if (!motionQuery.matches) {
       setTimeout(() => {
         if (!motionQuery.matches) {
-          explodeAt(width * 0.24, height * 0.20, pickColor(), 28);
-          explodeAt(width * 0.76, height * 0.18, pickColor(), 28);
+          explodeAt(width * 0.28, height * 0.22, pickColor(), "text2027");
+          explodeAt(width * 0.74, height * 0.20, pickColor(), "starburst");
         }
       }, 240);
       rafId = requestAnimationFrame(tick);
