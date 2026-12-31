@@ -982,7 +982,7 @@ span.restored-seg:hover{filter:brightness(.95)}
   animation:popoverIn .14s ease both;
 }
 
-/* Google-style Floating 2027 Firework Launcher */
+/* Google-style Floating 2027 Firework Launcher (Manual Press Only) */
 .ny-fab-bar{
   position:fixed;
   right:18px;
@@ -992,28 +992,28 @@ span.restored-seg:hover{filter:brightness(.95)}
   align-items:center;
   gap:8px;
 }
-.ny-fab-mini{
+.ny-fab-stop{
   width:36px;
   height:36px;
   border-radius:999px;
   border:1px solid var(--line);
   background:var(--surface);
-  color:var(--muted);
-  display:inline-flex;
+  color:var(--text);
+  display:none;
   align-items:center;
   justify-content:center;
   cursor:pointer;
   box-shadow:var(--shadow);
   transition:transform .18s ease,color .18s ease,border-color .18s ease,background-color .18s ease;
 }
-.ny-fab-mini:hover{
-  color:var(--text);
-  border-color:var(--accent);
-  transform:translateY(-2px);
+.ny-fab-stop.show{
+  display:inline-flex;
+  animation:popoverIn .16s ease both;
 }
-.ny-fab-mini.paused{
+.ny-fab-stop:hover{
   color:var(--danger);
-  border-color:rgba(220,38,38,.45);
+  border-color:var(--danger);
+  transform:translateY(-2px);
 }
 .ny-fab-main{
   position:relative;
@@ -1243,7 +1243,7 @@ footer .creator{
         </svg>
       </div>
 
-      <button type="button" class="ny-celebrate-btn" id="nyBadge" title="Happy New Year 2027! Click for fireworks">
+      <button type="button" class="ny-celebrate-btn" id="nyBadge" title="Happy New Year 2027! Press for fireworks">
         <svg class="ny-popper-svg" viewBox="0 0 36 36" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
           <path d="M5 31 L11 14 L22 25 Z" fill="#f6c815" stroke="#b45309" stroke-width="1.2" stroke-linejoin="round"/>
           <path d="M8.5 21.5 L15.5 28.5 L12.5 29.5 L7.5 24.5 Z" fill="#ec4899"/>
@@ -1413,14 +1413,14 @@ footer .creator{
   </footer>
 </div>
 
-<!-- Google-style Floating 2027 Firework Launcher -->
+<!-- Google-style Floating 2027 Firework Launcher (Triggers on Button Press Only) -->
 <div class="ny-fab-bar" aria-label="2027 Fireworks Controls">
-  <button type="button" class="ny-fab-mini" id="nyToggleAmbientBtn" title="Pause / Resume background fireworks" aria-label="Pause or resume background fireworks">
-    <svg id="nyToggleIco" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
-      <rect x="6" y="4" width="4" height="16"/><rect x="14" y="4" width="4" height="16"/>
+  <button type="button" class="ny-fab-stop" id="nyClearFxBtn" title="Clear fireworks" aria-label="Clear fireworks">
+    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M18 6 6 18"/><path d="m6 6 12 12"/>
     </svg>
   </button>
-  <button type="button" class="ny-fab-main" id="nyFireworkBtn" title="Launch 2027 Fireworks!" aria-label="Launch 2027 Fireworks">
+  <button type="button" class="ny-fab-main" id="nyFireworkBtn" title="Press for 2027 Fireworks!" aria-label="Launch 2027 Fireworks">
     <span class="ny-fab-badge">2027</span>
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
       <path d="M12 2v4M12 18v4M4.93 4.93l2.83 2.83M16.24 16.24l2.83 2.83M2 12h4M18 12h4M4.93 19.07l2.83-2.83M16.24 7.76l2.83-2.83" stroke="#f59e0b"/>
@@ -1767,8 +1767,7 @@ footer .creator{
   const gearMenuPanel = document.getElementById("gearMenuPanel");
   const nyBadge = document.getElementById("nyBadge");
   const nyFireworkBtn = document.getElementById("nyFireworkBtn");
-  const nyToggleAmbientBtn = document.getElementById("nyToggleAmbientBtn");
-  const nyToggleIco = document.getElementById("nyToggleIco");
+  const nyClearFxBtn = document.getElementById("nyClearFxBtn");
 
   const inp = document.getElementById("inp");
   const out = document.getElementById("out");
@@ -2415,14 +2414,10 @@ footer .creator{
     }
   }
 
-  let launchCelebrationBurst = () => {};
-
   copyBtn.onclick = () => {
     const plain = getPlainOutput();
     if (!plain) return;
     copyText(plain, copyBtn);
-    const r = copyBtn.getBoundingClientRect();
-    launchCelebrationBurst(r.left + r.width / 2, r.top);
     if (inp.value.trim()) addHistory(inp.value, plain, activePreset().name);
   };
 
@@ -2792,7 +2787,7 @@ footer .creator{
   syncQuickToggles();
   loadActiveTab();
 
-  // Google-inspired Happy New Year 2027 Fireworks Engine (with 2027 particle bursts)
+  // Google-inspired 2027 Fireworks Engine (Triggers ONLY on Button Press)
   (() => {
     const canvas = document.getElementById("fxCanvas");
     if (!canvas) return;
@@ -2803,16 +2798,13 @@ footer .creator{
     let width = 0;
     let height = 0;
     let dpr = 1;
-    let confetti = [];
-    let stars = [];
     let rockets = [];
     let sparks = [];
     let textSparks = [];
     let bokehDots = [];
     let rafId = null;
     let lastTime = 0;
-    let nextLaunchIn = 0.5;
-    let ambientEnabled = true;
+    let showToken = 0;
 
     const LIGHT_PALETTE = ["#d97706", "#eab308", "#db2777", "#0284c7", "#7c3aed", "#059669"];
     const DARK_PALETTE = ["#fde047", "#facc15", "#22d3ee", "#f472b6", "#a78bfa", "#34d399", "#ffffff"];
@@ -2825,6 +2817,21 @@ footer .creator{
     function pickColor() {
       const pal = isDarkThemeActive() ? DARK_PALETTE : LIGHT_PALETTE;
       return pal[Math.floor(Math.random() * pal.length)];
+    }
+
+    function updateStopBtn(visible) {
+      if (nyClearFxBtn) {
+        nyClearFxBtn.classList.toggle("show", visible);
+      }
+    }
+
+    function ensureRunning() {
+      if (motionQuery.matches) return;
+      updateStopBtn(true);
+      if (!rafId) {
+        lastTime = 0;
+        rafId = requestAnimationFrame(tick);
+      }
     }
 
     // Build sampled coordinates for "2027" firework bursts
@@ -2858,38 +2865,6 @@ footer .creator{
       return pts;
     })();
 
-    function createConfetti(randomY = false) {
-      return {
-        x: Math.random() * (width || window.innerWidth),
-        y: randomY ? Math.random() * (height || window.innerHeight) : -12 - Math.random() * 40,
-        w: 5 + Math.random() * 4.5,
-        h: 3 + Math.random() * 3,
-        vy: 30 + Math.random() * 32,
-        swayAmp: 12 + Math.random() * 18,
-        swayFreq: 1.0 + Math.random() * 1.4,
-        phase: Math.random() * Math.PI * 2,
-        rot: Math.random() * Math.PI * 2,
-        rotSpeed: (Math.random() - 0.5) * 3.2,
-        flipSpeed: 2.5 + Math.random() * 3.0,
-        alpha: 0.35 + Math.random() * 0.25,
-        color: pickColor()
-      };
-    }
-
-    function createStar(randomY = false) {
-      return {
-        x: Math.random() * (width || window.innerWidth),
-        y: randomY ? Math.random() * (height || window.innerHeight) : (height || window.innerHeight) + 14,
-        r: 3.5 + Math.random() * 3,
-        vy: -(10 + Math.random() * 16),
-        swayAmp: 8 + Math.random() * 12,
-        swayFreq: 0.7 + Math.random() * 1.0,
-        phase: Math.random() * Math.PI * 2,
-        alpha: 0.35 + Math.random() * 0.32,
-        color: pickColor()
-      };
-    }
-
     function resizeFx() {
       dpr = Math.min(window.devicePixelRatio || 1, 2);
       width = window.innerWidth;
@@ -2897,14 +2872,6 @@ footer .creator{
       canvas.width = Math.floor(width * dpr);
       canvas.height = Math.floor(height * dpr);
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-
-      const targetConfetti = Math.min(26, Math.max(12, Math.floor((width * height) / 62000)));
-      while (confetti.length < targetConfetti) confetti.push(createConfetti(true));
-      if (confetti.length > targetConfetti) confetti.length = targetConfetti;
-
-      const targetStars = Math.min(20, Math.max(10, Math.floor((width * height) / 76000)));
-      while (stars.length < targetStars) stars.push(createStar(true));
-      if (stars.length > targetStars) stars.length = targetStars;
     }
 
     function spawnText2027Burst(cx, cy, baseColor) {
@@ -2916,7 +2883,6 @@ footer .creator{
       const sinT = Math.sin(tilt);
       const scale = Math.min(1.18, Math.max(0.68, width / 1080));
 
-      // Keep explosion safely inside screen edges
       const safeX = Math.min(Math.max(cx, 125 * scale), width - 125 * scale);
       const safeY = Math.min(Math.max(cy, 65 * scale), height - 90 * scale);
 
@@ -2941,7 +2907,6 @@ footer .creator{
         });
       }
 
-      // Outer starburst halo around the 2027 firework
       const haloCount = 22;
       for (let i = 0; i < haloCount; i++) {
         const ang = (Math.PI * 2 * i) / haloCount + (Math.random() - 0.5) * 0.16;
@@ -2962,7 +2927,7 @@ footer .creator{
         });
       }
 
-      if (textSparks.length > 900) textSparks.splice(0, textSparks.length - 900);
+      if (textSparks.length > 1000) textSparks.splice(0, textSparks.length - 1000);
     }
 
     function spawnStarburst(x, y, baseColor) {
@@ -3034,9 +2999,9 @@ footer .creator{
       let chosen = style;
       if (chosen === "auto") {
         const r = Math.random();
-        if (r < 0.45) chosen = "text2027";
-        else if (r < 0.65) chosen = "starburst";
-        else if (r < 0.82) chosen = "chrysanthemum";
+        if (r < 0.50) chosen = "text2027";
+        else if (r < 0.68) chosen = "starburst";
+        else if (r < 0.84) chosen = "chrysanthemum";
         else chosen = "bokeh";
       }
 
@@ -3050,7 +3015,8 @@ footer .creator{
         spawnChrysanthemum(x, y, baseColor);
       }
 
-      if (sparks.length > 480) sparks.splice(0, sparks.length - 480);
+      if (sparks.length > 520) sparks.splice(0, sparks.length - 520);
+      ensureRunning();
     }
 
     function spawnRocket(targetX, targetY, style = "auto") {
@@ -3060,46 +3026,59 @@ footer .creator{
         x,
         y: height + 10,
         vx: (Math.random() - 0.5) * 32,
-        vy: -(420 + Math.random() * 170),
+        vy: -(430 + Math.random() * 170),
         targetY: ty,
         color: pickColor(),
         style
       });
+      ensureRunning();
     }
 
     function triggerGrandShow() {
       if (motionQuery.matches) return;
+      const myToken = ++showToken;
+
       if (nyFireworkBtn) {
         nyFireworkBtn.classList.remove("boom");
         void nyFireworkBtn.offsetWidth;
         nyFireworkBtn.classList.add("boom");
       }
 
-      // Immediate bursts across the sky including "2027" fireworks
-      explodeAt(width * (0.24 + Math.random() * 0.12), height * (0.22 + Math.random() * 0.10), pickColor(), "text2027");
-      explodeAt(width * (0.64 + Math.random() * 0.12), height * (0.20 + Math.random() * 0.10), pickColor(), "starburst");
+      // Immediate bursts across the sky including "2027"
+      explodeAt(width * (0.22 + Math.random() * 0.14), height * (0.20 + Math.random() * 0.12), pickColor(), "text2027");
+      explodeAt(width * (0.64 + Math.random() * 0.14), height * (0.18 + Math.random() * 0.12), pickColor(), "starburst");
 
-      // Launch staggered rockets: several with "2027" + bokeh + chrysanthemum
+      // Staggered rockets: plenty of "2027" bursts + gold bokeh + chrysanthemum
       const plan = [
-        { delay: 120, x: width * 0.72, y: height * 0.28, style: "text2027" },
-        { delay: 260, x: width * 0.30, y: height * 0.32, style: "bokeh" },
-        { delay: 420, x: width * 0.50, y: height * 0.22, style: "text2027" },
-        { delay: 620, x: width * 0.18, y: height * 0.26, style: "chrysanthemum" },
-        { delay: 800, x: width * 0.80, y: height * 0.24, style: "text2027" }
+        { delay: 140, x: width * (0.66 + Math.random() * 0.16), y: height * (0.22 + Math.random() * 0.12), style: "text2027" },
+        { delay: 280, x: width * (0.24 + Math.random() * 0.16), y: height * (0.28 + Math.random() * 0.12), style: "bokeh" },
+        { delay: 440, x: width * (0.44 + Math.random() * 0.12), y: height * (0.18 + Math.random() * 0.10), style: "text2027" },
+        { delay: 620, x: width * (0.16 + Math.random() * 0.12), y: height * (0.24 + Math.random() * 0.10), style: "chrysanthemum" },
+        { delay: 800, x: width * (0.72 + Math.random() * 0.14), y: height * (0.20 + Math.random() * 0.12), style: "text2027" }
       ];
       plan.forEach(item => {
         setTimeout(() => {
-          if (!motionQuery.matches) {
+          if (!motionQuery.matches && myToken === showToken) {
             spawnRocket(item.x, item.y, item.style);
           }
         }, item.delay);
       });
     }
 
-    launchCelebrationBurst = (x, y) => {
-      if (motionQuery.matches) return;
-      explodeAt(x, y, pickColor(), Math.random() < 0.6 ? "text2027" : "bokeh");
-    };
+    function clearAllFireworks() {
+      showToken++;
+      rockets = [];
+      sparks = [];
+      textSparks = [];
+      bokehDots = [];
+      if (rafId) {
+        cancelAnimationFrame(rafId);
+        rafId = null;
+      }
+      lastTime = 0;
+      ctx.clearRect(0, 0, width, height);
+      updateStopBtn(false);
+    }
 
     if (nyBadge) {
       nyBadge.addEventListener("click", triggerGrandShow);
@@ -3107,36 +3086,15 @@ footer .creator{
     if (nyFireworkBtn) {
       nyFireworkBtn.addEventListener("click", triggerGrandShow);
     }
-    if (nyToggleAmbientBtn) {
-      nyToggleAmbientBtn.addEventListener("click", () => {
-        ambientEnabled = !ambientEnabled;
-        nyToggleAmbientBtn.classList.toggle("paused", !ambientEnabled);
-        nyToggleAmbientBtn.title = ambientEnabled
-          ? "Pause background fireworks"
-          : "Resume background fireworks";
-        nyToggleIco.innerHTML = ambientEnabled
-          ? `<rect x="6" y="4" width="4" height="16"/><rect x="14" y="4" width="4" height="16"/>`
-          : `<polygon points="6 4 20 12 6 20 6 4"/>`;
-      });
-    }
-
-    function drawFourPointStar(x, y, r, color, alpha) {
-      ctx.save();
-      ctx.translate(x, y);
-      ctx.globalAlpha = alpha;
-      ctx.fillStyle = color;
-      ctx.beginPath();
-      ctx.moveTo(0, -r);
-      ctx.quadraticCurveTo(0, 0, r, 0);
-      ctx.quadraticCurveTo(0, 0, 0, r);
-      ctx.quadraticCurveTo(0, 0, -r, 0);
-      ctx.quadraticCurveTo(0, 0, 0, -r);
-      ctx.fill();
-      ctx.restore();
+    if (nyClearFxBtn) {
+      nyClearFxBtn.addEventListener("click", clearAllFireworks);
     }
 
     function tick(now) {
-      if (motionQuery.matches) return;
+      if (motionQuery.matches) {
+        clearAllFireworks();
+        return;
+      }
       if (!lastTime) lastTime = now;
       const dt = Math.min(0.05, (now - lastTime) / 1000);
       lastTime = now;
@@ -3144,49 +3102,6 @@ footer .creator{
       ctx.clearRect(0, 0, width, height);
       const dark = isDarkThemeActive();
       const t = now * 0.001;
-
-      if (ambientEnabled) {
-        nextLaunchIn -= dt;
-        if (nextLaunchIn <= 0) {
-          spawnRocket();
-          nextLaunchIn = 1.35 + Math.random() * 1.5;
-        }
-
-        for (let i = 0; i < confetti.length; i++) {
-          const c = confetti[i];
-          c.y += c.vy * dt;
-          c.rot += c.rotSpeed * dt;
-          const drawX = c.x + Math.sin(t * c.swayFreq + c.phase) * c.swayAmp;
-          const tilt = Math.cos(t * c.flipSpeed + c.phase);
-
-          if (c.y > height + 16) {
-            confetti[i] = createConfetti(false);
-            continue;
-          }
-
-          ctx.save();
-          ctx.translate(drawX, c.y);
-          ctx.rotate(c.rot);
-          ctx.scale(1, Math.max(0.22, Math.abs(tilt)));
-          ctx.globalAlpha = c.alpha * (dark ? 0.85 : 0.62);
-          ctx.fillStyle = c.color;
-          ctx.fillRect(-c.w / 2, -c.h / 2, c.w, c.h);
-          ctx.restore();
-        }
-
-        for (let i = 0; i < stars.length; i++) {
-          const s = stars[i];
-          s.y += s.vy * dt;
-          const drawX = s.x + Math.sin(t * s.swayFreq + s.phase) * s.swayAmp;
-          const twinkle = s.alpha * (0.55 + 0.45 * Math.sin(t * 2.6 + s.phase));
-
-          if (s.y < -18) {
-            stars[i] = createStar(false);
-            continue;
-          }
-          drawFourPointStar(drawX, s.y, s.r, s.color, twinkle);
-        }
-      }
 
       // Rockets ascending
       for (let i = rockets.length - 1; i >= 0; i--) {
@@ -3312,27 +3227,24 @@ footer .creator{
       }
 
       ctx.globalAlpha = 1;
+
+      const hasActive = rockets.length > 0 || sparks.length > 0 || textSparks.length > 0 || bokehDots.length > 0;
+      if (!hasActive) {
+        ctx.clearRect(0, 0, width, height);
+        rafId = null;
+        lastTime = 0;
+        updateStopBtn(false);
+        return;
+      }
+
       rafId = requestAnimationFrame(tick);
     }
 
     resizeFx();
     window.addEventListener("resize", resizeFx);
-    if (!motionQuery.matches) {
-      setTimeout(() => {
-        if (!motionQuery.matches) {
-          explodeAt(width * 0.28, height * 0.22, pickColor(), "text2027");
-          explodeAt(width * 0.74, height * 0.20, pickColor(), "starburst");
-        }
-      }, 240);
-      rafId = requestAnimationFrame(tick);
-    }
     motionQuery.addEventListener?.("change", () => {
       if (motionQuery.matches) {
-        if (rafId) cancelAnimationFrame(rafId);
-        ctx.clearRect(0, 0, width, height);
-      } else {
-        lastTime = 0;
-        rafId = requestAnimationFrame(tick);
+        clearAllFireworks();
       }
     });
   })();
